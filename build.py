@@ -2,6 +2,7 @@
 Run: python3 build.py
 """
 from pathlib import Path
+import hashlib
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/JishnuMukh/pathwise"
@@ -32,6 +33,11 @@ LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32
 
 NAV = [("check.html", "Symptom check"), ("costs.html", "Costs"), ("care.html", "Find care")]
 
+def v(path):
+    """Asset URL with a content hash, so browsers fetch the new file after each change."""
+    return f"{path}?v={hashlib.sha1((ROOT / path).read_bytes()).hexdigest()[:8]}"
+
+
 def layout(page, title, desc, main, preload=""):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == page else ""}>{t}</a>' for h, t in NAV)
     return f"""<!DOCTYPE html>
@@ -46,7 +52,7 @@ def layout(page, title, desc, main, preload=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
-<link rel="stylesheet" href="assets/styles.css">{preload}
+<link rel="stylesheet" href="{v('assets/styles.css')}">{preload}
 </head>
 <body data-page="{page.split('.')[0]}">
 <a class="skip" href="#main">Skip to content</a>
@@ -75,9 +81,9 @@ def layout(page, title, desc, main, preload=""):
 </div>
 </div>
 </footer>
-<script src="assets/data.js"></script>
-{'<script src="assets/body.js"></script>' if page == 'check.html' else ''}
-<script src="assets/app.js"></script>
+<script src="{v('assets/data.js')}"></script>
+{f'<script src="{v("assets/body.js")}"></script>' if page == 'check.html' else ''}
+<script src="{v('assets/app.js')}"></script>
 </body>
 </html>
 """
