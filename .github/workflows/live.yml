@@ -10,8 +10,8 @@ jobs:
   live:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install playwright
@@ -19,7 +19,7 @@ jobs:
       - name: Wait for the new version to be served
         run: sleep 45
       - run: python tests/live_check.py https://jishnumukh.github.io/pathwise/ screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: screenshots

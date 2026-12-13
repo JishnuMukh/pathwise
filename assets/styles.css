@@ -267,7 +267,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .cmp .row.on .tr i { background: var(--acc); }
 .cmp .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 520px) { .cmp .row { grid-template-columns: minmax(0, 1fr) auto; } .cmp .tr { grid-column: 1 / 3; grid-row: 2; } }
-.srcbtn { margin-top: 18px; }
+.srcbtn { margin-top: 18px; white-space: normal; text-align: center; padding-block: 10px; max-width: 100%; }
 
 /* drawer */
 .scrim { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / 0.42); opacity: 0; transition: opacity 0.2s; }
@@ -343,4 +343,3 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
 #reset { padding: 0; }
 .note b, .tc b { color: var(--ink); }
 @media (max-width: 480px) { .sos .wide { display: none; } }
-.srcbtn { white-space: normal; text-align: center; padding-block: 10px; max-width: 100%; }
