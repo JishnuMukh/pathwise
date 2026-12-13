@@ -62,8 +62,8 @@ def layout(page, title, desc, main, preload=""):
 <div class="nl">{links}</div>
 <a class="sos" href="tel:911"><span class="wide">Emergency? </span>Call 911</a>
 </nav>
-<nav class="tabs" aria-label="Sections">{links}</nav>
 </header>
+<nav class="tabs" aria-label="Sections">{links}</nav>
 <main id="main">
 {main}
 </main>

@@ -347,3 +347,18 @@ def test_tap_in_the_gap_between_muscles_picks_nearest_area(make_page):
         pytest.skip("no gap at this size")
     pg.mouse.click(*pt)
     assert pg.locator("#body g[data-r=chest]").get_attribute("aria-pressed") == "true"
+
+
+def test_insurance_fields_hidden_for_cash(make_page):
+    pg = make_page("costs.html", width=390)
+    pg.click("#cov [data-v=cash]")
+    assert not pg.locator("#insf").is_visible()
+    pg.click("#cov [data-v=ins]")
+    assert pg.locator("#insf").is_visible()
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_hidden_elements_stay_hidden(make_page, path):
+    pg = make_page(path, width=390)
+    shown = pg.eval_on_selector_all("[hidden]", "els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)")
+    assert shown == []

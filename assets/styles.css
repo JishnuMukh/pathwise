@@ -45,6 +45,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .mut { color: var(--mut); }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; }
+[hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
@@ -343,3 +344,7 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
 #reset { padding: 0; }
 .note b, .tc b { color: var(--ink); }
 @media (max-width: 480px) { .sos .wide { display: none; } }
+@media (max-width: 520px) {
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1 1 auto; padding-inline: 10px; }
+}
