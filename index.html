@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathwise symptom guide</title>
+<meta name="claude:search" content="A consumer health web app with a clickable front and back human body diagram, a symptom picker with severity and duration, ranked likely causes with emergency red-flag alerts, an itemized medical bill estimator that compares primary care, urgent care and the ER for cash or insured patients, and a nearby care finder with directions. Clean, minimal, Apple-like neutral design with a cobalt accent. Similar to a symptom checker, triage tool or healthcare price estimator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0c);--sf:light-dark(#f5f5f4,#141416);--sf2:light-dark(#ebebea,#1e1e21);--ln:light-dark(#e3e3e1,#29292d);--ink:light-dark(#0b0b0c,#f4f4f5);--mut:light-dark(#5d5d64,#a1a1aa);--acc:light-dark(#2447e6,#7d97ff);--accs:light-dark(#eaefff,#18203d);--part:light-dark(#dcdcdf,#2f2f35);--parth:light-dark(#c3c3c9,#47474f);--red:light-dark(#c4241b,#ff7366);--reds:light-dark(#fdeceb,#36130f);--amb:light-dark(#8f5400,#f3b74b);--ambs:light-dark(#fff3de,#30240e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:20px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px)}
+.mut{color:var(--mut)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--sf2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 14px;min-height:44px;font-weight:500;font-size:15px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);font-weight:500;text-decoration:none;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-size:15px;line-height:1.2;text-align:left}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.rf::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:8px;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font:600 19px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:22px;height:22px}
+.nl{display:flex;gap:4px;margin-inline-start:auto;overflow-x:auto}
+.nl a{text-decoration:none;font-size:15px;color:var(--mut);padding:8px 10px;border-radius:8px;white-space:nowrap}
+.nl a:hover{color:var(--ink);background:var(--sf)}
+.sos{white-space:nowrap;font-size:14px;font-weight:600;color:var(--red);text-decoration:none;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);padding:7px 12px;border-radius:999px}
+@media(max-width:640px){.nl{display:none}.sos{margin-inline-start:auto}}
+</style>
+<nav><div class="wrap">
+<a class="logo" href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ink)"/><path d="M6 13.5h3l2-5 2.5 8 1.8-3H18" fill="none" stroke="var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Pathwise</a>
+<div class="nl"><a href="#check">Symptoms</a><a href="#causes">Likely causes</a><a href="#costs">Costs</a><a href="#care">Find care</a></div>
+<a class="sos" href="tel:911">Emergency? Call 911</a>
+</div></nav>
+
+<style>
+#check{padding-top:clamp(28px,4vw,56px)}
+.hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:28px}
+.hd h1{font-size:clamp(32px,4.6vw,52px);max-width:16ch}
+.hd p{max-width:44ch;color:var(--mut);font-size:17px}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--sf);border-radius:24px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
+.fig .seg{align-self:center}
+.fig svg [hidden]{display:none}
+.fig svg{width:100%;max-width:460px;height:auto;display:block;touch-action:manipulation}
+g[data-r]{--p:var(--part);cursor:pointer;outline:none}
+g[data-r]:hover,g[data-r]:focus-visible{--p:var(--parth)}
+g[data-r].sel{--p:var(--acc)}
+g[data-r] :is(path,ellipse,rect,circle){fill:var(--p);transition:fill .18s,stroke .18s}
+g.limb path{fill:none;stroke:var(--p);stroke-linecap:round;stroke-linejoin:round;stroke-width:18}
+g.limb.lg path{stroke-width:25}
+.det{fill:none;stroke:var(--sf);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.tag{font:500 17px Inter,sans-serif;fill:var(--mut);cursor:pointer}
+.tag.sel{fill:var(--acc);font-weight:600}
+.ldr{stroke:var(--ln);stroke-width:1.2;fill:none}
+.ldr.sel{stroke:var(--acc)}
+.skinb{width:100%;max-width:460px;justify-content:space-between}
+.skinb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.figfoot{font-size:13px;color:var(--mut);text-align:center}
+</style>
+<section id="check" class="band"><div class="wrap">
+<div class="hd"><h1>What's going on, and where to go</h1><p>Tap where it hurts or search a symptom. You'll get likely causes, a cost estimate for each kind of care, and nearby places to go.</p></div>
+<div class="tool">
+<div class="fig">
+<div class="seg" role="group" aria-label="Body view"><button id="vf" aria-pressed="true">Front</button><button id="vb" aria-pressed="false">Back</button></div>
+<svg id="body" viewBox="-96 0 392 446" role="group" aria-label="Body diagram. Choose a region.">
+<g id="front">
+<g data-r="head" tabindex="0" role="button" aria-label="Head and neck"><ellipse cx="100" cy="35" rx="21" ry="25"/><rect x="90" y="54" width="20" height="22" rx="7"/></g>
+<g data-r="chest" tabindex="0" role="button" aria-label="Chest"><path d="M64 80C78 74 122 74 136 80C142 83 144 90 144 98L141 150L59 150L56 98C56 90 58 83 64 80Z"/></g>
+<g data-r="abdomen" tabindex="0" role="button" aria-label="Abdomen"><path d="M59 153L141 153L139 205C138 222 128 236 100 238C72 236 62 222 61 205Z"/></g>
+<g data-r="arms" class="limb" tabindex="0" role="button" aria-label="Arms and hands"><path d="M49 93L38 160L31 222"/><path d="M151 93L162 160L169 222"/><circle cx="29" cy="238" r="10"/><circle cx="171" cy="238" r="10"/></g>
+<g data-r="legs" class="limb lg" tabindex="0" role="button" aria-label="Legs and knees"><path d="M82 252L78 330L76 408"/><path d="M118 252L122 330L124 408"/><ellipse cx="71" cy="426" rx="14" ry="7"/><ellipse cx="129" cy="426" rx="14" ry="7"/></g>
+<path class="det" d="M66 330h24M110 330h24M28 160h20M152 160h20M100 158v74M80 118q20 8 40 0"/>
+<path class="ldr" data-l="head" d="M124 34H196"/><text class="tag" data-l="head" x="202" y="39">Head &amp; neck</text>
+<path class="ldr" data-l="chest" d="M138 112H196"/><text class="tag" data-l="chest" x="202" y="117">Chest</text>
+<path class="ldr" data-l="abdomen" d="M137 190H196"/><text class="tag" data-l="abdomen" x="202" y="195">Abdomen</text>
+<path class="ldr" data-l="arms" d="M28 160H-10"/><text class="tag" data-l="arms" x="-14" y="150" text-anchor="end">Arms &amp;</text><text class="tag" data-l="arms" x="-14" y="169" text-anchor="end">hands</text>
+<path class="ldr" data-l="legs" d="M64 330H-10"/><text class="tag" data-l="legs" x="-14" y="320" text-anchor="end">Legs &amp;</text><text class="tag" data-l="legs" x="-14" y="339" text-anchor="end">knees</text>
+</g>
+<g id="back" hidden>
+<g data-r="head" tabindex="0" role="button" aria-label="Head and neck"><ellipse cx="100" cy="35" rx="21" ry="25"/><rect x="90" y="54" width="20" height="22" rx="7"/></g>
+<g data-r="back" tabindex="0" role="button" aria-label="Back and spine"><path d="M64 80C78 74 122 74 136 80C142 83 144 90 144 98L139 205C138 222 128 236 100 238C72 236 62 222 61 205L56 98C56 90 58 83 64 80Z"/></g>
+<g data-r="arms" class="limb" tabindex="0" role="button" aria-label="Arms and hands"><path d="M49 93L38 160L31 222"/><path d="M151 93L162 160L169 222"/><circle cx="29" cy="238" r="10"/><circle cx="171" cy="238" r="10"/></g>
+<g data-r="legs" class="limb lg" tabindex="0" role="button" aria-label="Legs and knees"><path d="M82 252L78 330L76 408"/><path d="M118 252L122 330L124 408"/><ellipse cx="71" cy="426" rx="14" ry="7"/><ellipse cx="129" cy="426" rx="14" ry="7"/></g>
+<path class="det" d="M66 330h24M110 330h24M28 160h20M152 160h20M100 84v146M72 104q12 22 22 26M128 104q-12 22-22 26M70 196q30 10 60 0"/>
+<path class="ldr" data-l="head" d="M124 34H196"/><text class="tag" data-l="head" x="202" y="39">Head &amp; neck</text>
+<path class="ldr" data-l="back" d="M140 150H196"/><text class="tag" data-l="back" x="202" y="145">Back &amp;</text><text class="tag" data-l="back" x="202" y="164">spine</text>
+<path class="ldr" data-l="arms" d="M28 160H-10"/><text class="tag" data-l="arms" x="-14" y="150" text-anchor="end">Arms &amp;</text><text class="tag" data-l="arms" x="-14" y="169" text-anchor="end">hands</text>
+<path class="ldr" data-l="legs" d="M64 330H-10"/><text class="tag" data-l="legs" x="-14" y="320" text-anchor="end">Legs &amp;</text><text class="tag" data-l="legs" x="-14" y="339" text-anchor="end">knees</text>
+</g>
+</svg>
+<button class="chip skinb" id="skinb" aria-pressed="false"><span>Skin &amp; whole body</span><span class="mut" style="color:inherit;opacity:.7">Rash, fever, fatigue</span></button>
+<p class="figfoot">Tap a region or use the keyboard: Tab, then Enter.</p>
+</div>
+
+<style>
+.pan{border:1px solid var(--ln);border-radius:24px;padding:clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:22px}
+.srch{position:relative}
+.srch input{width:100%;height:52px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);padding:0 16px 0 46px;font-size:16px}
+.srch input:focus{outline:2px solid var(--acc);outline-offset:-1px;background:var(--bg)}
+.srch svg{position:absolute;left:16px;top:16px;width:20px;height:20px;stroke:var(--mut)}
+#sug{position:absolute;left:0;right:0;top:58px;z-index:10;background:var(--bg);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.14);padding:6px;max-height:340px;overflow:auto}
+#sug button{display:flex;width:100%;justify-content:space-between;gap:12px;border:0;background:none;text-align:left;padding:11px 12px;border-radius:9px;min-height:44px}
+#sug button:hover,#sug button.on{background:var(--sf)}
+#sug small{color:var(--mut);font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.mine .chip{background:var(--accs);border-color:transparent;color:var(--ink)}
+.mine .chip b{font-weight:400;color:var(--mut);font-size:18px;line-height:1}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rh h3{font-size:22px}
+.lnk{border:0;background:none;color:var(--acc);font-weight:500;padding:6px 0;min-height:36px;font-size:15px}
+.conds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.conds button{border:1px solid var(--ln);background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left;min-height:52px;display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:500}
+.conds button small{font-size:13px;font-weight:400;color:var(--mut)}
+.conds button:hover{border-color:var(--parth)}
+.conds button.sel{border-color:var(--acc);background:var(--accs)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.sample{font-size:13px;color:var(--mut)}
+</style>
+<div class="pan">
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug">
+<div id="sug" role="listbox" hidden></div></div>
+<div><div class="rh"><span class="lbl">Your symptoms</span><button class="lnk" id="clr">Clear all</button></div>
+<div class="chips mine" id="mine"></div>
+<p class="sample" id="smp">Example selection shown. Clear it to start your own.</p></div>
+<div id="reg"></div>
+<div class="qs">
+<div><span class="lbl">How bad is it?</span><div class="seg" role="group" aria-label="Severity" id="sev"><button data-v="mild">Mild</button><button data-v="moderate">Moderate</button><button data-v="severe">Severe</button></div></div>
+<div><span class="lbl">How long?</span><div class="seg" role="group" aria-label="Duration" id="dur"><button data-v="hours">Hours</button><button data-v="days">1–3 days</button><button data-v="week">4–14 days</button><button data-v="long">Weeks+</button></div></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+#causes{background:var(--sf)}
+.flag{margin-top:28px;border-radius:20px;padding:20px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin-bottom:20px}
+.flag.call{background:var(--red);color:#fff}
+.flag.today{background:var(--ambs);color:var(--ink);border:1px solid color-mix(in srgb,var(--amb) 30%,transparent)}
+.flag svg{width:28px;height:28px;grid-row:span 3}
+.flag h3{font-size:22px}
+.flag ul{margin:4px 0 0;padding-left:18px}
+.flag a{font-weight:600}
+.cg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:28px}
+@media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr)}}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:4px 12px;text-align:left;border:1px solid transparent;background:var(--bg);border-radius:16px;padding:14px 16px;min-height:72px}
+.rank button.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rank .n{font:600 15px "Inter Tight",sans-serif;color:var(--mut)}
+.rank .t{font-weight:600;font-size:16px}
+.rank .m{font-size:13px;font-weight:500;white-space:nowrap}
+.rank .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--sf2);overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.rank .w{grid-column:2/4;font-size:13px;color:var(--mut)}
+.m.s{color:var(--acc)}.m.e{color:var(--red)}
+.det2{background:var(--bg);border-radius:24px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:20px}
+.det2 h3{font-size:clamp(24px,2.6vw,32px)}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border-radius:14px;background:var(--accs)}
+.go.er{background:var(--reds)}
+.go b{font-size:17px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.dl h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.dl p{font-size:15px;color:var(--mut)}
+.why{display:flex;flex-wrap:wrap;gap:6px}
+.why span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--ln)}
+.why span.y{background:var(--accs);border-color:transparent;color:var(--acc);font-weight:500}
+.empty{padding:28px;border-radius:20px;background:var(--bg);color:var(--mut)}
+.disc{font-size:13px;color:var(--mut);margin-top:20px;max-width:80ch}
+</style>
+<section id="causes" class="band"><div class="wrap">
+<div class="hd" style="margin-bottom:0"><h2 id="ch">Most likely causes</h2><p id="csub">Ranked by how well your symptoms fit. Tap one to see details and costs.</p></div>
+<div id="flags"></div>
+<div class="cg"><div class="rank" id="rank"></div><div class="det2" id="det"></div></div>
+<p class="disc">Pathwise offers general health information to help you decide on next steps. It isn't a diagnosis and doesn't replace a clinician. If something feels seriously wrong, trust that and get care.</p>
+</div></section>
+
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;margin-top:28px}
+@media(max-width:900px){.cw{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:24px}
+.tot{border-radius:24px;background:var(--ink);color:var(--bg);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:14px}
+.tot .big{font:600 clamp(40px,6vw,64px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tot .sub{opacity:.72;font-size:15px}
+.tot .warn{background:color-mix(in srgb,var(--bg) 12%,transparent);border-radius:12px;padding:10px 12px;font-size:14px}
+.sum{display:flex;flex-direction:column;gap:6px;border-top:1px solid color-mix(in srgb,var(--bg) 20%,transparent);padding-top:14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.items{border:1px solid var(--ln);border-radius:24px;padding:8px 20px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.it:last-child{border-bottom:0}
+.it .nm{font-weight:500}
+.it .nt{font-size:13px;color:var(--mut)}
+.it .pr{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.it .rb{grid-column:1/3;height:6px;background:var(--sf2);border-radius:3px;position:relative;margin-top:6px}
+.it .rb i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px;opacity:.85}
+.it.na{opacity:.55}.it.mb .rb i{background:repeating-linear-gradient(90deg,var(--mut) 0 4px,transparent 4px 7px)}
+.cmp{margin-top:16px;border-radius:24px;background:var(--sf);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.cmp .row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.cmp .tr{height:12px;border-radius:6px;background:var(--sf2);position:relative}
+.cmp .tr i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--parth)}
+.cmp .row.on .tr i{background:var(--acc)}
+.cmp .row.on{font-weight:600}
+.cmp .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:520px){.cmp .row{grid-template-columns:minmax(0,1fr) auto}.cmp .tr{grid-column:1/3;grid-row:2}}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px;padding:16px;border-radius:18px;border:1px solid var(--ln)}
+.ins label{font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:6px}
+.insn{grid-column:1/-1;font-size:13px;color:var(--mut);margin:0}
+.sr{color:var(--mut)}
+.it.inc .pr{color:var(--mut);font-weight:500}
+.srcd{margin-top:16px;font-size:14px}
+.srcd summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.srcd ol{margin:8px 0 0;padding-left:22px;columns:2 320px;column-gap:32px}
+.srcd li{break-inside:avoid;margin-bottom:6px;color:var(--mut)}
+.ins input{height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;font-size:16px;font-weight:500;color:var(--ink);width:100%}
+</style>
+<section id="costs" class="band"><div class="wrap">
+<div class="hd" style="margin-bottom:0"><h2 id="cth">What it could cost</h2><p>Itemized ranges for the selected issue. Switch care settings and coverage to compare.</p></div>
+<div class="ctl">
+<div><span class="lbl">Care setting</span><div class="seg" role="group" aria-label="Care setting" id="set"><button data-v="pcp">Primary care</button><button data-v="uc">Urgent care</button><button data-v="er">Emergency room</button></div></div>
+<div><span class="lbl">Coverage</span><div class="seg" role="group" aria-label="Coverage" id="cov"><button data-v="cash">Uninsured / cash</button><button data-v="ins">Insured</button></div></div>
+</div>
+<div class="ins" id="insf" hidden>
+<label for="cp_pcp">Primary care copay ($)<input id="cp_pcp" type="number" min="0" inputmode="decimal" value="27"></label>
+<label for="cp_uc">Urgent care copay ($)<input id="cp_uc" type="number" min="0" inputmode="decimal" value="50"></label>
+<label for="cp_er">ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" inputmode="decimal" value="0"></label>
+<label for="ded">Deductible left ($)<input id="ded" type="number" min="0" inputmode="decimal" value="1955"></label>
+<label for="coi">Coinsurance (%)<input id="coi" type="number" min="0" max="100" inputmode="decimal" value="20"></label>
+<label for="oop">Out-of-pocket max left ($)<input id="oop" type="number" min="0" inputmode="decimal" value="10600"></label>
+<p class="insn">Starting values are US averages: $27 primary care copay, $1,955 deductible and 20% coinsurance for employer plans (KFF 2026); urgent care copays typically run $20 to $75 (Solv); many plans have no flat ER copay and apply the deductible instead; $10,600 is the 2026 legal out-of-pocket maximum (HealthCare.gov). Replace them with your plan's numbers.</p>
+</div>
+<div class="cw">
+<div><div class="items" id="items"></div>
+<div class="cmp" id="cmp"></div></div>
+<div class="tot" id="tot"></div>
+</div>
+<p class="disc">These are typical US self-pay ranges from the published sources below, not quotes. Your bill can land outside them, especially in high-cost areas or for complex visits. Insured estimates assume in-network care priced at about 90% of the cash price (insurer rates average slightly below hospital cash prices, Health Affairs 2023), your copay for the visit, your deductible and coinsurance for everything else, and a $12 generic or $36 brand copay per prescription (KFF averages). If you're uninsured, ask for the self-pay price up front, and ask nonprofit hospitals about financial assistance. For scheduled care you have a right to a Good Faith Estimate.</p>
+<details class="srcd" id="src"><summary>Sources for these prices (checked December 2026)</summary><ol id="srcl"></ol></details>
+</div></section>
+
+<style>
+#care{background:var(--sf)}
+.fc{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.fc .srch{flex:1 1 280px}
+.fc .srch input{background:var(--bg)}
+.tf{margin-top:16px}
+#cres{margin-top:24px}
+.note{font-size:14px;color:var(--mut);padding:12px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);margin-bottom:16px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.tc{background:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;border:1px solid transparent}
+.tc.rec{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tc .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tc h3{font-size:19px}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--accs);color:var(--acc);white-space:nowrap}
+.pill.er{background:var(--reds);color:var(--red)}
+.tc .tier{font:600 15px "Inter Tight",sans-serif;letter-spacing:.04em}
+.tc .tier span{opacity:.25}
+.tc p{font-size:14px;color:var(--mut)}
+.tc .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tc .acts .btn{font-size:14px;padding:0 14px}
+.live{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+@media(max-width:900px){.live{grid-template-columns:minmax(0,1fr)}}
+#map{min-height:420px;border-radius:20px;background:var(--sf2);overflow:hidden;position:sticky;top:76px}
+@media(max-width:900px){#map{position:static;min-height:300px}}
+.ll{display:flex;flex-direction:column;gap:8px;max-height:620px;overflow:auto;padding-right:2px}
+.pl{background:var(--bg);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;border:1px solid transparent}
+.pl.on{border-color:var(--acc)}
+.pl .nm{font-weight:600}
+.pl .ds{font:600 15px "Inter Tight",sans-serif;white-space:nowrap}
+.pl .mt{grid-column:1/3;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px}
+.pl .acts{grid-column:1/3;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pl .acts .btn{min-height:40px;font-size:14px;padding:0 12px}
+.prog{padding:24px;border-radius:20px;background:var(--bg);color:var(--mut)}
+</style>
+<section id="care" class="band"><div class="wrap">
+<div class="hd" style="margin-bottom:0"><h2>Find care nearby</h2><p id="fsub">Matched to your selected issue. Enter a city or ZIP, or use your location.</p></div>
+<form class="fc" id="ff">
+<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+<input id="zip" type="search" placeholder="City or ZIP code" aria-label="City or ZIP code" autocomplete="postal-code"></div>
+<button class="btn pri" type="submit">Search</button>
+<button class="btn" type="button" id="geo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
+</form>
+<div class="seg tf" role="group" aria-label="Facility type" id="ft"><button data-v="all">All</button><button data-v="er">Emergency</button><button data-v="uc">Urgent care</button><button data-v="pcp">Primary care</button><button data-v="sp" id="ftsp">Specialist</button></div>
+<div id="cres"></div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--ln);padding-block:28px 40px;font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
+footer p{max-width:70ch}
+</style>
+<footer><div class="wrap">
+<p><b style="color:var(--ink)">Pathwise</b> is for general information only and isn't medical advice, a diagnosis or a price quote. In an emergency, call 911. For poisoning, call Poison Control at 1-800-222-1222. For a mental health crisis, call or text 988.</p>
+<p>Map data © OpenStreetMap contributors</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG={head:'Head & neck',chest:'Chest',abdomen:'Abdomen',back:'Back & spine',arms:'Arms & hands',legs:'Legs & knees',skin:'Skin & whole body'};
+const SET={pcp:'Primary care',uc:'Urgent care',er:'Emergency room'};
+
+const SY=`headache|Headache|head|||head ache migraine
+thunderclap|Sudden, worst-ever headache|head|call|A sudden "worst ever" headache can mean bleeding in the brain.|thunderclap
+fever|Fever|skin,head,chest|||temperature hot
+chills|Chills|skin|||shivering
+stiffneck|Stiff neck|head
+sorethroat|Sore throat|head|||throat swallow
+congestion|Stuffy or runny nose|head|||nose sinus cold
+earpain|Ear pain|head|||earache
+facepressure|Facial pressure|head|||sinus cheeks
+swollenglands|Swollen neck glands|head|||lymph nodes
+lightsens|Light sensitivity|head
+vision|Vision changes|head|||blurry eyes
+dizziness|Dizziness|head|||lightheaded faint vertigo
+headinjury|Recent head injury|head|||hit head concussion
+facedroop|Face drooping or slurred speech|head|call|Face drooping, arm weakness or slurred speech are stroke signs. Note the time they started.|stroke
+confusion|New confusion|head|call|New confusion needs emergency evaluation.|disoriented
+chestpain|Chest pain or tightness|chest|||chest
+chestradiate|Chest pressure spreading to arm, jaw or back|chest|call|Chest pressure that spreads to the arm, jaw or back can be a heart attack.|heart attack
+sob|Shortness of breath|chest|||breathless winded breathing
+severesob|Struggling to breathe|chest,skin|call|Struggling to breathe is an emergency.|can't breathe
+cough|Cough|chest,head
+sputum|Coughing up mucus|chest|||phlegm
+wheeze|Wheezing|chest|||asthma
+palpitations|Racing or pounding heart|chest|||heart rate fluttering
+heartburn|Burning behind breastbone|chest,abdomen|||heartburn reflux acid
+painbreath|Pain with deep breaths|chest
+bloodcough|Coughing up blood|chest|today|Coughing up blood needs prompt evaluation.
+abpain|Belly pain|abdomen|||stomach ache cramps tummy
+rlq|Pain in lower right belly|abdomen|||appendix
+nausea|Nausea|abdomen,head|||queasy sick
+vomiting|Vomiting|abdomen|||throwing up puke
+diarrhea|Diarrhea|abdomen
+constipation|Constipation|abdomen
+bloating|Bloating or gas|abdomen
+appetite|Loss of appetite|abdomen
+burnurine|Burning when peeing|abdomen|||urination urine
+frequrine|Peeing more often|abdomen|||urination urine
+flankpain|Pain in side or flank|abdomen,back|||kidney
+bloodstool|Black or bloody stool|abdomen|today|Black or bloody stool can mean internal bleeding.
+rigid|Severe pain with a hard belly|abdomen|call|A hard, very tender belly can mean a burst organ or blockage.
+lowback|Lower back pain|back|||backache spine
+upperback|Neck or upper back pain|back,head|||neck
+stiffness|Stiffness|back,legs,arms
+sciatica|Pain shooting down a leg|back,legs|||nerve
+numbleg|Numbness or tingling in legs|back,legs
+bladderloss|Loss of bladder control or numb groin|back|call|New loss of bladder or bowel control with back pain needs emergency care.
+shoulderpain|Shoulder pain|arms
+elbowpain|Elbow pain|arms
+wristpain|Wrist pain|arms|||hand
+handnumb|Numb or tingling fingers|arms|||hand
+weakarm|Sudden weakness on one side|arms,legs|call|Sudden weakness on one side is a stroke warning sign.
+injury|Recent fall or injury|arms,legs,back,chest|||fell accident sports
+swelling|Swelling|arms,legs,skin|||swollen
+bruising|Bruising|arms,legs,skin
+deformity|Limb looks bent after injury|arms,legs|today|A visibly bent limb, or bone through the skin, needs emergency care.|broken fracture
+kneepain|Knee pain|legs
+anklepain|Ankle pain|legs|||foot
+heelpain|Heel pain in the morning|legs|||foot
+calfpain|Calf pain|legs
+legswelling|One leg swollen, warm and red|legs|today|A swollen, warm, red leg can be a blood clot.|clot
+cantbear|Can't put weight on it|legs
+popping|Popping or locking joint|legs,arms
+jointred|Hot, red, swollen joint|legs,arms|||toe
+rash|Rash|skin|||skin spots
+itching|Itching|skin|||itchy
+hives|Hives or welts|skin|||allergy
+bandrash|Painful one-sided rash|skin|||shingles
+blister|Blisters|skin
+spreadred|Red, warm, spreading skin|skin|||infection
+woundpus|Wound with pus|skin|||cut infection
+lipswell|Swelling of lips, tongue or throat|skin,head|call|Swelling of the lips, tongue or throat can block your airway.|allergy anaphylaxis
+fatigue|Fatigue|skin|||tired exhausted
+bodyaches|Body aches|skin|||sore muscles
+weightloss|Unexplained weight loss|skin`.split('\n').map(l=>{const[id,n,r,lv,msg,kw]=l.split('|');return{id,n,r:r.split(','),lv:lv||'',msg:msg||'',kw:kw||''}});
+const SYM=Object.fromEntries(SY.map(s=>[s.id,s]));
+
+const HOSP={n:'Hospital stay if admitted, per day',r:[1972,4744],s:'kff-day'};
+const CO=[
+{id:'tension',n:'Tension headache',r:['head'],s:['headache','upperback','fatigue'],care:'pcp',ab:'A dull, band-like ache, often tied to stress, posture, screen time or poor sleep.',ex:'Most ease within a few hours. Frequent ones are worth a primary care visit.',now:'Rest, water, an over-the-counter pain reliever as labeled, and a break from screens.',x:['otc']},
+{id:'migraine',n:'Migraine',r:['head'],s:['headache','lightsens','nausea','vision','dizziness'],care:'pcp',chr:1,sp:'Neurology',spq:'neurologist',spk:'neuro',ab:'Throbbing, often one-sided head pain with light sensitivity or nausea. Some people see a visual aura first.',ex:'Attacks last 4 to 72 hours. A doctor can prescribe medicine that stops or prevents them.',now:'Lie down in a dark, quiet room and take your usual pain reliever early.',x:['suma']},
+{id:'sinus',n:'Sinus infection',r:['head'],s:['facepressure','congestion','headache','fever'],care:'pcp',sp:'ENT',spq:'ENT doctor',spk:'otolaryng|ent',ab:'Pressure around the eyes and cheeks with congestion, usually after a cold.',ex:'Most are viral and clear in 7 to 10 days. Antibiotics help only if it lasts longer or gets worse.',now:'Saline rinses, steam, fluids and a decongestant as labeled.',x:['otc']},
+{id:'cold',n:'Common cold',r:['head','chest'],s:['congestion','sorethroat','cough','fatigue'],care:'pcp',ab:'A viral infection of the nose and throat.',ex:'Peaks in 2 to 3 days and fades over 7 to 10.',now:'Rest, fluids, honey for cough (not for babies under 1) and OTC symptom relief.',x:['otc']},
+{id:'flu',n:'Flu or COVID-19',r:['head','chest','skin'],s:['fever','bodyaches','chills','cough','fatigue','sorethroat'],care:'uc',ab:'A viral illness with sudden fever, aches and exhaustion.',ex:'Antivirals work best within 48 hours of the first symptoms. Most people recover in 1 to 2 weeks.',now:'Rest, fluids and a fever reducer as labeled. Test at home if you can.',t:['flu'],x:['osel']},
+{id:'strep',n:'Strep throat',r:['head'],s:['sorethroat','fever','swollenglands','headache'],care:'uc',ab:'A bacterial throat infection: a sudden sore throat and fever, usually without a cough or runny nose.',ex:'A rapid swab gives an answer in minutes. Antibiotics shorten it and prevent complications.',now:'Warm drinks, lozenges and a pain reliever until you are seen.',t:['strep'],x:['abx']},
+{id:'ear',n:'Ear infection',r:['head'],s:['earpain','fever','congestion'],care:'uc',ab:'Fluid and infection behind the eardrum, often after a cold.',ex:'Many clear on their own in 2 to 3 days. A clinician looks in the ear and decides on antibiotics.',now:'A pain reliever as labeled and a warm compress.',x:['abx']},
+{id:'mening',n:'Meningitis',r:['head'],s:['fever','stiffneck','headache','lightsens','confusion'],care:'er',ab:'Inflammation of the lining around the brain and spinal cord. Rare, but serious.',ex:'Needs emergency testing and IV treatment the same day.',now:'Go to an emergency room now.',t:['labs','ct'],x:['ivm'],m:[HOSP]},
+{id:'concussion',n:'Concussion',r:['head'],s:['headinjury','headache','dizziness','nausea','confusion'],care:'uc',ab:'A brain injury from a blow or jolt, even without passing out.',ex:'Most recover in days to weeks with rest. Repeated vomiting, confusion or a worsening headache need an ER.',now:'Rest your brain and body. No driving or sports until cleared.',x:['otc'],m:[{n:'CT scan if warning signs (ER)',r:[1200,5325],s:'cov-ct,uch'}]},
+{id:'stroke',n:'Stroke',r:['head','arms'],s:['facedroop','weakarm','confusion','vision','dizziness'],care:'er',sp:'Neurology',spk:'neuro',ab:'Blocked or bleeding blood flow to part of the brain. Every minute matters.',ex:'Clot-dissolving treatment works only within hours of the first symptoms.',now:'Call 911 and note the time symptoms started.',t:['ct','labs','ecg'],x:['ivm'],m:[HOSP]},
+{id:'heart',n:'Heart attack or angina',r:['chest','arms'],s:['chestradiate','chestpain','sob','nausea','palpitations','dizziness'],care:'er',sp:'Cardiology',spq:'cardiologist',spk:'cardio',ab:'Reduced blood flow to the heart muscle: pressure or squeezing that can spread to the arm, jaw or back.',ex:'The ER runs an ECG and blood tests within minutes.',now:'Call 911. The dispatcher may tell you to chew an aspirin.',t:['ecg','labs','xray'],x:['ivm'],m:[{n:'Heart stent procedure if needed',r:[11000,41000],s:'ch-stent'}]},
+{id:'gerd',n:'Acid reflux (GERD)',r:['chest','abdomen'],s:['heartburn','chestpain','cough','bloating'],care:'pcp',chr:1,sp:'Gastroenterology',spq:'gastroenterologist',spk:'gastro',ab:'Stomach acid rising into the esophagus, burning behind the breastbone after meals or when lying down.',ex:'Usually managed with diet changes and acid-reducing medicine.',now:'Smaller meals, nothing within 3 hours of bed, OTC antacids.',x:['otc']},
+{id:'chestwall',n:'Chest wall strain',r:['chest'],s:['painbreath','chestpain','injury'],care:'pcp',ab:'A strained muscle or irritated rib cartilage. The pain changes when you move or press on it.',ex:'Heals in 1 to 3 weeks.',now:'Rest, ice or heat, and an OTC pain reliever.',t:['xray'],x:['otc']},
+{id:'pneu',n:'Pneumonia',r:['chest'],s:['cough','fever','sputum','sob','chills','painbreath'],care:'uc',sp:'Pulmonology',spq:'pulmonologist',spk:'pulmo|respir',ab:'A lung infection that fills air sacs with fluid.',ex:'Confirmed with a chest X-ray. Most people are treated at home with antibiotics.',now:'Get seen today if breathing is harder or the fever is high.',t:['xray','labs'],x:['abx']},
+{id:'bronch',n:'Acute bronchitis',r:['chest'],s:['cough','sputum','wheeze','fatigue'],care:'pcp',ab:'Irritated airways after a cold. The cough can linger for 3 weeks.',ex:'Usually viral, so antibiotics don’t help.',now:'Fluids, honey, a humidifier, and no smoke.',x:['otc']},
+{id:'asthma',n:'Asthma flare',r:['chest'],s:['wheeze','sob','cough'],care:'uc',chr:1,sp:'Pulmonology',spq:'pulmonologist',spk:'pulmo|respir',ab:'Airways tighten and swell, making it harder to breathe.',ex:'A breathing treatment usually helps within minutes. You may leave with an inhaler or steroid.',now:'Use your rescue inhaler as prescribed. Go to an ER if it isn’t helping.',x:['neb','inhaler']},
+{id:'pe',n:'Blood clot in the lung',r:['chest','legs'],s:['sob','painbreath','palpitations','legswelling','bloodcough'],care:'er',ab:'A pulmonary embolism: a clot, often from the leg, that blocks blood flow in the lungs.',ex:'Diagnosed with a CT scan and treated with blood thinners.',now:'Go to an emergency room now.',t:['ct','labs','ecg'],x:['anticoag'],m:[HOSP]},
+{id:'panic',n:'Panic attack',r:['chest'],s:['palpitations','sob','dizziness','chestpain'],care:'pcp',sp:'Mental health',spq:'mental health clinic',spk:'psych',ab:'A sudden surge of fear with a racing heart and breathlessness that peaks within minutes.',ex:'Not dangerous, but frightening. If it’s your first episode, a heart cause should be ruled out first.',now:'Slow your breathing: in for 4, out for 6.',t:['ecg']},
+{id:'appy',n:'Appendicitis',r:['abdomen'],s:['rlq','abpain','appetite','nausea','fever','vomiting'],care:'er',sp:'General surgery',spq:'general surgeon',spk:'surg',ab:'An inflamed appendix. Pain often starts near the navel and moves to the lower right.',ex:'Diagnosed with an exam, bloodwork and imaging. It usually needs surgery.',now:'Don’t eat or drink. Go to an ER.',t:['labs','ct'],x:['ivm'],m:[{n:'Appendix surgery if confirmed',r:[10000,35000],s:'bc-app'}]},
+{id:'gastro',n:'Stomach bug',r:['abdomen'],s:['vomiting','diarrhea','nausea','abpain','fever'],care:'pcp',ab:'A viral or food-related gut infection.',ex:'Usually passes in 1 to 3 days. Watch for signs of dehydration.',now:'Small sips of fluids with electrolytes, and bland food when you can.',x:['otc'],m:[{n:'IV fluids if dehydrated (urgent care)',r:[80,400],s:'afc,fm'}]},
+{id:'uti',n:'Urinary tract infection',r:['abdomen'],s:['burnurine','frequrine','abpain'],care:'uc',sp:'Urology',spq:'urologist',spk:'urolog',ab:'Bacteria in the bladder.',ex:'A quick urine test confirms it, and antibiotics clear it in days.',now:'Drink water and get seen within a day or two.',t:['ua'],x:['abx']},
+{id:'stone',n:'Kidney stone',r:['abdomen','back'],s:['flankpain','vomiting','nausea','burnurine','abpain'],care:'uc',sp:'Urology',spq:'urologist',spk:'urolog',ab:'A small crystal passing from the kidney, causing waves of severe side or back pain.',ex:'Many pass on their own within days to weeks. Imaging shows the size.',now:'Drink fluids. Fever with this pain needs an ER.',t:['ua','ct'],x:['ivm']},
+{id:'ibs',n:'Irritable bowel syndrome',r:['abdomen'],s:['bloating','abpain','diarrhea','constipation'],care:'pcp',chr:1,sp:'Gastroenterology',spq:'gastroenterologist',spk:'gastro',ab:'A long-term gut sensitivity with cramping and changing bowel habits.',ex:'Managed with diet changes, fiber and sometimes medicine.',now:'Track trigger foods and keep meals regular.',t:['labs']},
+{id:'gall',n:'Gallbladder attack',r:['abdomen'],s:['abpain','nausea','vomiting','bloating'],care:'uc',sp:'General surgery',spq:'general surgeon',spk:'surg',ab:'Gallstones blocking bile flow, often after a fatty meal, with pain in the upper right belly.',ex:'An ultrasound confirms it. Repeat attacks may lead to gallbladder removal.',now:'Fever or yellowing skin with this pain needs an ER.',t:['us','labs'],x:['otc']},
+{id:'gibleed',n:'Bleeding in the gut',r:['abdomen'],s:['bloodstool','abpain','dizziness','fatigue'],care:'er',sp:'Gastroenterology',spk:'gastro',ab:'Bleeding somewhere in the stomach or intestines.',ex:'Needs bloodwork and often a scope.',now:'Go to an emergency room.',t:['labs'],x:['ivm'],m:[HOSP]},
+{id:'lbs',n:'Lower back strain',r:['back'],s:['lowback','stiffness','injury'],care:'pcp',sp:'Physical therapy',spq:'physical therapist',spk:'physio',ab:'Overworked or strained back muscles, the most common cause of back pain.',ex:'Most improve within 2 to 6 weeks. Imaging usually isn’t needed.',now:'Keep moving gently, use heat and an OTC pain reliever.',x:['otc','pt']},
+{id:'sci',n:'Sciatica',r:['back','legs'],s:['sciatica','lowback','numbleg'],care:'pcp',sp:'Orthopedics',spq:'orthopedic spine doctor',spk:'orthop',ab:'A pinched nerve in the lower spine sending pain down one leg.',ex:'Often improves in 4 to 6 weeks. An MRI is only for weakness or no improvement.',now:'Gentle walking and stretching. Avoid long stretches of sitting.',x:['pred','pt'],m:[{n:'MRI if not improving',r:[350,2500],s:'bc-mri'}]},
+{id:'neck',n:'Neck strain',r:['back','head'],s:['upperback','stiffness','headache'],care:'pcp',ab:'Tight or strained neck muscles, often from posture or sleeping position.',ex:'Usually eases within a week or two.',now:'Heat, gentle range-of-motion and a higher screen.',x:['otc']},
+{id:'cauda',n:'Cauda equina syndrome',r:['back'],s:['bladderloss','numbleg','lowback','sciatica'],care:'er',sp:'Neurosurgery',spq:'neurosurgeon',spk:'neuro',ab:'Severe squeezing of the nerve bundle at the base of the spine. Rare, but urgent.',ex:'Needs an emergency MRI and often surgery within hours.',now:'Go to an emergency room now.',t:['mri'],m:[{n:'Spine decompression surgery (national range; can run higher)',r:[8800,19600],s:'nch-spine'}]},
+{id:'pyelo',n:'Kidney infection',r:['back','abdomen'],s:['flankpain','fever','chills','burnurine','vomiting'],care:'uc',sp:'Urology',spq:'urologist',spk:'urolog',ab:'A urinary infection that has spread to the kidney.',ex:'Needs antibiotics promptly. Vomiting or a very high fever may mean IV treatment.',now:'Get seen today.',t:['ua','labs'],x:['abx']},
+{id:'carpal',n:'Carpal tunnel syndrome',r:['arms'],s:['handnumb','wristpain'],care:'pcp',chr:1,sp:'Hand specialist',spq:'hand specialist orthopedic',spk:'orthop|hand',ab:'A squeezed nerve at the wrist: numb, tingling thumb and fingers, often worse at night.',ex:'Wrist splints and activity changes help most people.',now:'Wear a neutral wrist splint at night.',x:['splint']},
+{id:'wrist',n:'Wrist sprain or fracture',r:['arms'],s:['wristpain','injury','swelling','bruising','deformity'],care:'uc',sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'Usually from a fall onto an outstretched hand.',ex:'An X-ray tells a sprain from a break. Breaks get a splint and orthopedic follow-up.',now:'Ice, elevate and avoid using it until it’s checked.',t:['xray'],x:['splint']},
+{id:'elbow',n:'Tennis elbow',r:['arms'],s:['elbowpain','stiffness'],care:'pcp',chr:1,sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'Overuse strain of the tendons on the outside of the elbow.',ex:'Improves over weeks to months with rest and exercises.',now:'Rest from gripping tasks. A forearm strap can help.',x:['otc','pt']},
+{id:'rotator',n:'Rotator cuff injury',r:['arms','back'],s:['shoulderpain','injury','stiffness'],care:'pcp',sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'Strain or tear of the shoulder tendons, often painful when lifting the arm overhead.',ex:'Physical therapy fixes most. Larger tears may need imaging.',now:'Avoid overhead lifting and ice after activity.',t:['xray'],x:['pt'],m:[{n:'MRI if a tear is suspected',r:[350,2500],s:'bc-mri'}]},
+{id:'knee',n:'Knee sprain or ligament tear',r:['legs'],s:['kneepain','injury','swelling','popping','cantbear'],care:'uc',sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'A twisting injury can stretch or tear knee ligaments or cartilage.',ex:'An X-ray rules out a break. An MRI may follow for a suspected tear.',now:'Rest, ice, compression and elevation.',t:['xray'],x:['splint'],m:[{n:'MRI if a tear is suspected',r:[350,2500],s:'bc-mri'}]},
+{id:'ankle',n:'Ankle sprain',r:['legs'],s:['anklepain','swelling','bruising','injury','cantbear'],care:'uc',sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'Stretched ligaments from rolling the ankle.',ex:'If you can’t take 4 steps, an X-ray checks for a break. Mild sprains heal in 2 to 4 weeks.',now:'Rest, ice, compression and elevation.',t:['xray'],x:['splint']},
+{id:'dvt',n:'Deep vein clot (DVT)',r:['legs'],s:['legswelling','calfpain','swelling'],care:'er',sp:'Vascular',spq:'vascular specialist',spk:'vascul',ab:'A blood clot in a deep leg vein.',ex:'A leg ultrasound confirms it, and blood thinners treat it.',now:'Get seen today. Shortness of breath means call 911.',t:['us','labs'],x:['anticoag']},
+{id:'gout',n:'Gout flare',r:['legs','arms'],s:['jointred','swelling','anklepain','kneepain'],care:'uc',chr:1,sp:'Rheumatology',spq:'rheumatologist',spk:'rheum',ab:'Uric acid crystals in a joint: sudden, intense pain, often in the big toe.',ex:'Medicine calms a flare in days. A hot joint with fever needs same-day care to rule out infection.',now:'Rest and elevate it, and skip alcohol.',t:['labs'],x:['colch']},
+{id:'plantar',n:'Plantar fasciitis',r:['legs'],s:['heelpain'],care:'pcp',chr:1,sp:'Podiatry',spq:'podiatrist',spk:'podiat',ab:'Irritated tissue under the foot: sharp heel pain with the first steps in the morning.',ex:'Improves over weeks to months with stretching and supportive shoes.',now:'Calf and foot stretches, and avoid going barefoot.',x:['otc']},
+{id:'oa',n:'Knee osteoarthritis',r:['legs'],s:['kneepain','stiffness','popping','swelling'],care:'pcp',chr:1,sp:'Orthopedics',spq:'orthopedic doctor',spk:'orthop',ab:'Wear of the joint cartilage, with stiffness and aching after activity.',ex:'Managed with exercise, weight control and pain relief.',now:'Low-impact activity like cycling or swimming.',t:['xray'],x:['otc','pt']},
+{id:'derm',n:'Contact dermatitis',r:['skin'],s:['rash','itching','blister'],care:'pcp',sp:'Dermatology',spq:'dermatologist',spk:'derma',ab:'A skin reaction to something it touched, like soap, metal or plants.',ex:'Clears in 2 to 4 weeks once the trigger is avoided.',now:'Wash the area, avoid the trigger and use OTC hydrocortisone.',x:['cream']},
+{id:'hives',n:'Hives',r:['skin'],s:['hives','itching','rash'],care:'pcp',sp:'Allergy',spq:'allergist',spk:'allerg',ab:'Raised, itchy welts from an allergic reaction or an infection.',ex:'Usually fade within hours to days.',now:'A non-drowsy antihistamine. Swelling of the lips or throat means call 911.',x:['otc']},
+{id:'ana',n:'Severe allergic reaction',r:['skin'],s:['lipswell','hives','severesob','dizziness','vomiting'],care:'er',sp:'Allergy',spq:'allergist',spk:'allerg',ab:'Anaphylaxis: a whole-body allergic reaction that can close the airway.',ex:'Treated with epinephrine and several hours of observation.',now:'Use an epinephrine auto-injector if you have one, and call 911.',x:['ivm'],m:[{n:'Epinephrine auto-injectors, 2-pack',r:[143,459],s:'sc-epi,grx-epi'}]},
+{id:'cell',n:'Cellulitis',r:['skin','legs'],s:['spreadred','swelling','fever','woundpus'],care:'uc',ab:'A bacterial infection spreading under the skin.',ex:'Oral antibiotics usually work. Fast spread or a high fever may need IV treatment.',now:'Outline the redness with a pen to track any spread.',x:['abx']},
+{id:'shingles',n:'Shingles',r:['skin'],s:['bandrash','blister','rash','itching'],care:'pcp',sp:'Dermatology',spq:'dermatologist',spk:'derma',ab:'The chickenpox virus waking up, causing a painful band of blisters on one side.',ex:'Antivirals work best within 3 days of the rash appearing.',now:'Keep it covered and see a doctor soon, especially if it’s near the eye.',x:['valacy']},
+{id:'thy',n:'Thyroid or blood-count problem',r:['skin'],s:['fatigue','weightloss','palpitations'],care:'pcp',chr:1,sp:'Endocrinology',spq:'endocrinologist',spk:'endocr',ab:'Ongoing tiredness with weight change can come from the thyroid, anemia and other causes.',ex:'Basic bloodwork usually finds the answer.',now:'Book a primary care visit.',t:['labs']}
+];
+const CM=Object.fromEntries(CO.map(c=>[c.id,c]));
+
+// Cost items, US cash (self-pay) ranges from published sources (see SRC and the Sources list on the page).
+// o = clinic / urgent care / imaging-center price, e = hospital emergency room price,
+// at = settings that do it on site, ref = referred out (outpatient price) if not on site, rx = pharmacy, s = source keys
+const IT={
+labs:{n:'Bloodwork',d:'Blood draw and basic panel',o:[40,150],e:[100,374],at:'pcp uc er',s:'solv,uch'},
+ua:{n:'Urine test',d:'Urinalysis',o:[30,60],e:[39,91],at:'pcp uc er',s:'solv,uch'},
+strep:{n:'Rapid strep test',d:'Throat swab',o:[25,75],e:[103,421],at:'pcp uc er',s:'solv,uchf'},
+flu:{n:'Flu / COVID test',d:'Nasal swab',o:[25,75],e:[170,251],at:'pcp uc er',s:'solv,uch'},
+ecg:{n:'ECG',d:'12-lead heart tracing',o:[54,197],e:[155,308],at:'pcp uc er',s:'mdsave,uch'},
+xray:{n:'X-ray',d:'One body area',o:[75,400],e:[210,800],at:'uc er',ref:1,s:'bc-x,uch'},
+ct:{n:'CT scan',d:'Contrast scans cost more',o:[300,1000],e:[1200,5325],at:'er',ref:1,s:'cov-ct,uch'},
+us:{n:'Ultrasound',d:'One body area',o:[150,450],e:[400,1200],at:'er',ref:1,s:'cov-us'},
+mri:{n:'MRI',d:'One body area',o:[350,2500],e:[500,6000],at:'er',ref:1,s:'bc-mri'},
+neb:{n:'Breathing treatment',d:'Nebulizer',o:[30,150],e:null,at:'pcp uc er',s:'afc,fm'},
+ivm:{n:'IV or injected medicine',d:'Drug cost may be extra',o:[50,100],e:[124,348],at:'uc er',s:'afc,uch'},
+splint:{n:'Splint or brace',d:'Fitted on site',o:[75,250],e:[463,523],at:'pcp uc er',s:'fm,chc'},
+pt:{n:'Physical therapy',d:'Per session; plans often run several weeks',o:[75,180],e:[75,180],at:'pcp uc er',ref:1,later:1,s:'cov-pt'},
+otc:{n:'Over-the-counter medicine',d:'Store brand to name brand, one bottle',o:[2,13],rx:1,otc:1,s:'wmt'},
+abx:{n:'Antibiotic',d:'Generic amoxicillin, 21 capsules',o:[9,21],rx:1,s:'grx-amox'},
+osel:{n:'Flu antiviral',d:'Generic oseltamivir, 10 capsules',o:[22,54],rx:1,s:'grx-osel'},
+valacy:{n:'Shingles antiviral',d:'Generic valacyclovir, one course',o:[27,57],rx:1,s:'val'},
+suma:{n:'Migraine medicine',d:'Generic sumatriptan, 9 tablets',o:[16,64],rx:1,s:'grx-suma'},
+colch:{n:'Gout medicine',d:'Generic colchicine, 30 tablets',o:[17,81],rx:1,s:'grx-colch'},
+pred:{n:'Steroid tablets',d:'Generic prednisone, 10 tablets',o:[3,16],rx:1,s:'sc-pred'},
+inhaler:{n:'Rescue inhaler',d:'Generic albuterol',o:[21,101],rx:1,s:'sc-alb'},
+cream:{n:'Steroid cream',d:'Generic triamcinolone, 30 g',o:[3,25],rx:1,s:'sc-tri'},
+anticoag:{n:'Blood thinner, 1 month',d:'Generic warfarin to brand Eliquis',o:[4,467],rx:1,brand:1,s:'sc-war,grx-eli'}
+};
+const VIS={pcp:[{n:'Office visit',d:'Doctor’s visit, self-pay',r:[130,300],s:'solv-pcp,ah'}],uc:[{n:'Urgent care visit',d:'Exam and provider fee',r:[125,300],s:'grx-uc'}],er:[{n:'ER facility fee',d:'Moderate visit; state averages',r:[623,3102],s:'hps'},{n:'ER physician fee',d:'Billed separately; moderate to high severity',r:[441,1151],s:'fh'}]};
+const SRC={
+'solv':['Solv: urgent care costs without insurance (2026)','https://www.solvhealth.com/faq/how-much-does-urgent-care-cost'],
+'uch':['UCHealth self-pay hospital prices, 5 Colorado hospitals','https://www.uchealth.org/billing-and-pricing-information/uninsured-patients/'],
+'uchf':['UCHealth freestanding ER price disclosures','https://www.uchealth.org/services/emergency-care/uchealth-emergency-room-powers/'],
+'mdsave':['MDsave: ECG cash prices','https://www.mdsave.com/procedures/electrocardiogram-ekg-with-interpretation/d182ff'],
+'bc-x':['BetterCare: X-ray cost','https://bettercare.com/costs/x-ray-cost'],
+'cov-ct':['CoveredUSA: CT scan cost 2026','https://coveredusa.org/en/cost/ct-scan'],
+'cov-us':['CoveredUSA: ultrasound cost 2026','https://coveredusa.org/en/cost/ultrasound'],
+'bc-mri':['BetterCare: MRI cost','https://bettercare.com/costs/mri-cost'],
+'afc':['AFC Urgent Care self-pay price list','https://www.afcurgentcare.com/pleasanton/resources/no-insurance-self-pay-pricing'],
+'fm':['Free Market Healthcare: urgent care visit cost (2026)','https://freemarkethealthcareblog.com/?p=4293'],
+'chc':['ClearHealthCosts: forearm splint price reports','https://clearhealthcosts.com/blog/procedure/29125-apply-forearm-splint/'],
+'cov-pt':['CoveredUSA: physical therapy cost 2026','https://coveredusa.org/en/cost/physical-therapy'],
+'wmt':['Walmart OTC shelf prices','https://www.walmart.com/c/kp/medication'],
+'grx-amox':['GoodRx: amoxicillin without insurance','https://www.goodrx.com/amoxicillin/amoxicillin-cost-without-insurance'],
+'grx-osel':['GoodRx: oseltamivir prices','https://www.goodrx.com/tamiflu'],
+'val':['Drugs.com: valacyclovir prices','https://www.drugs.com/price-guide/valacyclovir'],
+'grx-suma':['GoodRx: sumatriptan prices','https://www.goodrx.com/sumatriptan'],
+'grx-colch':['GoodRx: colchicine prices','https://www.goodrx.com/colchicine/medicare-coverage'],
+'sc-pred':['SingleCare: prednisone prices','https://www.singlecare.com/blog/prednisone-without-insurance/'],
+'sc-alb':['SingleCare: albuterol HFA prices','https://www.singlecare.com/prescription/albuterol-sulfate-hfa'],
+'sc-tri':['SingleCare: triamcinolone cream prices','https://www.singlecare.com/prescription/triamcinolone-acetonide'],
+'sc-war':['SingleCare: warfarin vs Eliquis','https://www.singlecare.com/blog/eliquis-cost-per-month/'],
+'grx-eli':['GoodRx: Eliquis without insurance (2026)','https://www.goodrx.com/eliquis/how-much-eliquis-costs-without-insurance'],
+'solv-pcp':['Solv: doctor’s visit without insurance (2026)','https://www.solvhealth.com/health/how-much-does-a-doctor-s-visit-cost-without-insurance'],
+'ah':['AdventHealth: primary care cost without insurance','https://www.adventhealth.com/blogs/how-much-does-a-primary-care-visit-cost-without-insurance'],
+'grx-uc':['GoodRx: urgent care without insurance','https://www.goodrx.com/health-topic/emergency-care/how-much-is-urgent-care-without-insurance'],
+'hps':['Hospital Pricing Specialists via CBS News: ER visit prices by state','https://www.cbsnews.com/pictures/emergency-room-visit-cost-most-expensive-states'],
+'fh':['FAIR Health via Becker’s: average ER visit charges','https://www.beckershospitalreview.com/finance/average-charges-for-8-common-procedures-in-emergency-retail-urgent-care-settings'],
+'kff-day':['KFF: hospital expenses per inpatient day, 2024','https://www.kff.org/health-costs/state-indicator/expenses-per-inpatient-day/'],
+'bc-app':['BetterCare: appendectomy cost','https://bettercare.com/costs/appendectomy-cost'],
+'ch-stent':['CostHelper: heart stent cost','https://health.costhelper.com/stents.html'],
+'nch-spine':['New Choice Health: spinal surgery cost','https://www.newchoicehealth.com/spinal-surgery/cost'],
+'grx-epi':['GoodRx: generic EpiPen prices','https://www.goodrx.com/epinephrine-epipen/generic-epipen-is-still-expensive-heres-how-you-can-save'],
+'sc-epi':['SingleCare: generic epinephrine coupon price','https://www.singlecare.com/prescription/epinephrine/epinephrine-coupons'],
+'kff-ehbs':['KFF 2026 Employer Health Benefits Survey','https://kff.org/ehbs'],
+'kff-rx':['KFF Employer Health Benefits Survey: prescription drug cost-sharing','https://kff.org/1e4b5f3'],
+'solv-ins':['Solv: is urgent care covered by insurance','https://www.solvhealth.com/health/is-urgent-care-covered-by-insurance'],
+'hcgov':['HealthCare.gov: 2026 out-of-pocket limit','https://www.healthcare.gov/glossary/out-of-pocket-maximum-limit/'],
+'ha':['Health Affairs (2023): cash prices vs negotiated rates','https://www.healthaffairs.org/doi/10.1377/hlthaff.2022.00977']
+};
+
+const st={view:'front',region:'head',sym:new Set(['sorethroat','fever','swollenglands']),sev:'moderate',dur:'days',sel:null,pinned:false,set:'uc',setTouched:false,cov:'cash',ft:'all',ins:{cp_pcp:27,cp_uc:50,cp_er:0,ded:1955,coi:20,oop:10600},zip:'',loc:null,places:null,sample:true};
+try{const sv=JSON.parse(localStorage.getItem('pathwise2')||'{}');if(sv.ins)Object.assign(st.ins,sv.ins);if(sv.cov)st.cov=sv.cov;if(sv.zip)st.zip=sv.zip}catch(e){}
+const save=()=>{try{localStorage.setItem('pathwise2',JSON.stringify({ins:st.ins,cov:st.cov,zip:st.zip}))}catch(e){}};
+
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const rng=(a,b)=>Math.round(a)===Math.round(b)?money(a):money(a)+' – '+money(b);
+const up={pcp:'uc',uc:'er',er:'er'};
+
+/* ---------- body ---------- */
+function paintBody(){
+ $$('g[data-r]').forEach(g=>{const on=g.dataset.r===st.region;g.classList.toggle('sel',on);g.setAttribute('aria-pressed',on)});
+ $$('[data-l]').forEach(t=>t.classList.toggle('sel',t.dataset.l===st.region));
+ $('#skinb').setAttribute('aria-pressed',st.region==='skin');
+ $('#front').hidden=st.view!=='front';$('#back').hidden=st.view!=='back';
+ $('#vf').setAttribute('aria-pressed',st.view==='front');$('#vb').setAttribute('aria-pressed',st.view==='back');
+}
+function pickRegion(r){
+ st.region=r;
+ if(r==='back')st.view='back';else if(r==='chest'||r==='abdomen')st.view='front';
+ paintBody();renderReg();
+}
+$('#body').addEventListener('click',e=>{const g=e.target.closest('g[data-r]');const t=e.target.closest('[data-l]');if(g)pickRegion(g.dataset.r);else if(t)pickRegion(t.dataset.l)});
+$('#body').addEventListener('keydown',e=>{const g=e.target.closest('g[data-r]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickRegion(g.dataset.r)}});
+$('#skinb').onclick=()=>pickRegion('skin');
+$('#vf').onclick=()=>{st.view='front';if(st.region==='back')st.region='chest';paintBody();renderReg()};
+$('#vb').onclick=()=>{st.view='back';if(st.region==='chest'||st.region==='abdomen')st.region='back';paintBody();renderReg()};
+
+/* ---------- region panel ---------- */
+function renderReg(){
+ const r=st.region,cs=CO.filter(c=>c.r.includes(r)),ss=SY.filter(s=>s.r.includes(r));
+ $('#reg').innerHTML=`<div class="rh"><h3>${esc(REG[r])}</h3><span class="mut" style="font-size:13px">${cs.length} common issues</span></div>
+ <span class="lbl" style="margin-top:12px">Common issues here</span>
+ <div class="conds">${cs.map(c=>`<button data-c="${c.id}" class="${st.sel===c.id?'sel':''}">${esc(c.n)}<small>${esc(SET[c.care])}${c.chr?' · ongoing':''}</small></button>`).join('')}</div>
+ <span class="lbl" style="margin-top:18px">Symptoms here <span style="font-weight:400">· red dot = warning sign</span></span>
+ <div class="chips">${ss.map(s=>`<button class="chip${s.lv?' rf':''}" data-s="${s.id}" aria-pressed="${st.sym.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>`;
+}
+$('#reg').addEventListener('click',e=>{
+ const s=e.target.closest('[data-s]'),c=e.target.closest('[data-c]');
+ if(s)toggleSym(s.dataset.s);
+ if(c){const cd=CM[c.dataset.c];cd.s.slice(0,2).forEach(x=>st.sym.add(x));st.sel=cd.id;st.pinned=true;st.setTouched=false;dirty();update();document.getElementById('causes').scrollIntoView()}
+});
+function toggleSym(id){st.sym.has(id)?st.sym.delete(id):st.sym.add(id);st.pinned=false;st.setTouched=false;dirty();update()}
+function dirty(){if(st.sample){st.sample=false;$('#smp').hidden=true}}
+function renderMine(){
+ const a=[...st.sym];
+ $('#mine').innerHTML=a.length?a.map(id=>`<button class="chip${SYM[id].lv?' rf':''}" data-x="${id}" aria-label="Remove ${esc(SYM[id].n)}">${esc(SYM[id].n)} <b aria-hidden="true">×</b></button>`).join(''):'<span class="mut" style="font-size:15px">None yet. Tap the body or search above.</span>';
+ $('#clr').hidden=!a.length;
+}
+$('#mine').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)toggleSym(b.dataset.x)});
+$('#clr').onclick=()=>{st.sym.clear();st.sel=null;st.pinned=false;dirty();update()};
+
+function seg(id,key,after){
+ const el=$('#'+id);
+ const paint=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[key]));
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;paint();after&&after()});
+ paint();return paint;
+}
+seg('sev','sev',()=>{dirty();st.setTouched=false;update()});
+seg('dur','dur',()=>{dirty();update()});
+const paintSet=seg('set','set',()=>{st.setTouched=true;renderCost();renderCare()});
+seg('cov','cov',()=>{save();renderCost();renderCare()});
+const paintFt=seg('ft','ft',()=>renderCare());
+
+/* ---------- search ---------- */
+const q=$('#q'),sug=$('#sug');let sugI=-1,sugL=[];
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ')}
+q.addEventListener('input',()=>{
+ const v=norm(q.value).trim();sugI=-1;
+ if(!v){sug.hidden=true;return}
+ const words=v.split(/\s+/);
+ const hit=t=>words.every(w=>norm(t).split(/\s+/).some(x=>x.startsWith(w)));
+ sugL=[
+  ...Object.entries(REG).filter(([k,n])=>hit(n+' '+k)).map(([k,n])=>({k:'r',id:k,n,t:'Body area'})),
+  ...SY.filter(s=>hit(s.n+' '+s.kw)).map(s=>({k:'s',id:s.id,n:s.n,t:st.sym.has(s.id)?'Added':'Symptom'})),
+  ...CO.filter(c=>hit(c.n)).map(c=>({k:'c',id:c.id,n:c.n,t:'Condition'}))
+ ].slice(0,9);
+ sug.innerHTML=sugL.length?sugL.map((x,i)=>`<button role="option" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join(''):`<p class="mut" style="padding:12px;font-size:15px;margin:0">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap a body area.</p>`;
+ sug.hidden=false;
+});
+function choose(x){
+ if(x.k==='r')pickRegion(x.id);
+ if(x.k==='s'){dirty();st.sym.add(x.id);st.pinned=false;st.setTouched=false;const r=SYM[x.id].r[0];if(!SYM[x.id].r.includes(st.region))pickRegion(r);update()}
+ if(x.k==='c'){const cd=CM[x.id];dirty();cd.s.slice(0,2).forEach(s=>st.sym.add(s));st.sel=cd.id;st.pinned=true;st.setTouched=false;pickRegion(cd.r[0]);update();document.getElementById('causes').scrollIntoView()}
+ q.value='';sug.hidden=true;
+}
+sug.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)choose(sugL[+b.dataset.i])});
+q.addEventListener('keydown',e=>{
+ if(sug.hidden||!sugL.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sugI))}
+ if(e.key==='Enter'){e.preventDefault();choose(sugL[Math.max(sugI,0)])}
+ if(e.key==='Escape'){sug.hidden=true}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.hidden=true});
+
+/* ---------- ranking ---------- */
+function rankAll(){
+ const U=[...st.sym];if(!U.length)return[];
+ return CO.map(c=>{
+  const w=c.s.map((s,i)=>i<2?2:1),tot=w.reduce((a,b)=>a+b,0);
+  const hit=c.s.filter(s=>st.sym.has(s));if(!hit.length)return null;
+  const mw=c.s.reduce((a,s,i)=>a+(st.sym.has(s)?w[i]:0),0);
+  let sc=.55*(mw/tot)+.45*(hit.length/U.length);
+  if(c.r.includes(st.region))sc+=.04;
+  if(st.dur==='long')sc*=c.chr?1.15:.92;
+  if(st.dur==='hours')sc*=c.chr?.9:1.05;
+  if(st.sev==='severe'&&c.care!=='pcp')sc*=1.06;
+  if(st.sev==='mild'&&c.care==='er'&&!hit.some(s=>SYM[s].lv))sc*=.85;
+  const urg=hit.some(s=>SYM[s].lv);
+  return{c,sc:Math.min(sc,.99),hit,urg,miss:c.s.filter(s=>!st.sym.has(s))};
+ }).filter(x=>x&&(x.sc>.18||x.urg)).sort((a,b)=>(b.urg-a.urg)||(b.sc-a.sc));
+}
+function getFlags(){
+ const U=st.sym,h=a=>a.every(x=>U.has(x)),f=[];
+ U.forEach(id=>{const s=SYM[id];if(s.lv)f.push({lv:s.lv,m:s.msg})});
+ if(h(['chestpain','sob']))f.push({lv:'call',m:'Chest pain together with shortness of breath needs emergency evaluation.'});
+ if(U.has('chestpain')&&st.sev==='severe')f.push({lv:'call',m:'Severe chest pain should be checked in an emergency room.'});
+ if(h(['fever','stiffneck']))f.push({lv:'today',m:'Fever with a stiff neck can be meningitis. Get seen right away.'});
+ if(U.has('headinjury')&&(U.has('vomiting')||U.has('confusion')))f.push({lv:'call',m:'Vomiting or confusion after a head injury needs an emergency room.'});
+ if(U.has('legswelling')&&(U.has('sob')||U.has('painbreath')))f.push({lv:'call',m:'A swollen leg with breathing trouble can mean a clot has reached the lungs.'});
+ if(U.has('abpain')&&st.sev==='severe')f.push({lv:'today',m:'Severe belly pain is worth same-day emergency care.'});
+ if(U.has('flankpain')&&U.has('fever'))f.push({lv:'today',m:'Side pain with fever can be a kidney infection or infected stone. Get seen today.'});
+ if(U.has('jointred')&&U.has('fever'))f.push({lv:'today',m:'A hot, swollen joint with fever needs same-day care to rule out infection.'});
+ return f;
+}
+const careFor=(c,flags)=>{if(flags.length||!c)return flags.length?'er':'pcp';let k=c.care;if(st.sev==='severe')k=up[k];return k};
+
+let R=[],F=[];
+function update(){
+ R=rankAll();F=getFlags();
+ if(!(st.pinned&&st.sel))st.sel=R[0]?R[0].c.id:null;
+ else if(!R.find(x=>x.c.id===st.sel)){const c=CM[st.sel];R.unshift({c,sc:0,hit:c.s.filter(s=>st.sym.has(s)),miss:c.s.filter(s=>!st.sym.has(s)),picked:1})}
+ if(!st.setTouched){st.set=careFor(st.sel&&CM[st.sel],F);paintSet()}
+ renderMine();renderReg();renderFlags();renderRank();renderDet();renderCost();renderCare();
+}
+const ICW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
+function renderFlags(){
+ if(!F.length){$('#flags').innerHTML='';return}
+ const call=F.some(f=>f.lv==='call'),ms=[...new Set(F.map(f=>f.m))];
+ $('#flags').innerHTML=`<div class="flag ${call?'call':'today'}" role="alert">${ICW}<h3>${call?'Call 911 or go to the nearest ER now':'Get medical care today'}</h3>
+ <ul>${ms.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
+ <p style="margin-top:6px">${call?'Don’t drive yourself. <a href="tel:911" style="color:inherit">Call 911</a> (dial 9-1-1). The causes below are for context only.':'An urgent care or ER can see you without an appointment. <a href="#care" style="color:inherit">Find one nearby</a>.'}</p></div>`;
+}
+const lab=x=>x.picked?['You picked','s']:x.urg?['Fits a warning sign','e']:x.sc>=.6?['Strong match','s']:x.sc>=.38?['Possible','']:['Less likely',''];
+function renderRank(){
+ const n=st.sym.size;
+ $('#csub').textContent=n?`Ranked by how well ${n} symptom${n>1?'s':''} fit. Tap one to see details and costs.`:'Add symptoms to see likely causes.';
+ if(!R.length){$('#rank').innerHTML=`<div class="empty">${n?'No close matches in our list. A primary care visit is a good next step if symptoms persist.':'Tap a body area or search to add your first symptom.'}</div>`;return}
+ $('#rank').innerHTML=R.slice(0,6).map((x,i)=>{const [t,k]=lab(x),er=x.c.care==='er';return`<button data-c="${x.c.id}" class="${st.sel===x.c.id?'sel':''}" aria-pressed="${st.sel===x.c.id}">
+ <span class="n">${i+1}</span><span class="t">${esc(x.c.n)}</span><span class="m ${er?'e':k}">${er?'Emergency · ':''}${t}</span>
+ <span class="bar"><i style="width:${Math.round((x.picked?.5:x.sc)*100)}%"></i></span>
+ <span class="w">Matches ${x.hit.map(s=>SYM[s].n.toLowerCase()).join(', ')}</span></button>`}).join('');
+}
+$('#rank').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;st.sel=b.dataset.c;st.pinned=true;st.setTouched=false;st.set=careFor(CM[st.sel],F);paintSet();renderRank();renderDet();renderCost();renderCare();renderReg()});
+function renderDet(){
+ const x=R.find(r=>r.c.id===st.sel);
+ if(!x){$('#det').innerHTML='<p class="mut">Pick symptoms to see an explanation here.</p>';return}
+ const c=x.c,k=careFor(c,F);
+ $('#det').innerHTML=`<div><span class="lbl">${x.picked?'Selected condition':'Why it fits'}</span><h3>${esc(c.n)}</h3><p style="margin-top:10px;font-size:17px">${esc(c.ab)}</p></div>
+ <div class="why">${c.s.map(s=>`<span class="${st.sym.has(s)?'y':''}">${st.sym.has(s)?'✓ ':''}${esc(SYM[s].n)}</span>`).join('')}</div>
+ <div class="go ${k==='er'?'er':''}"><span class="mut" style="font-size:14px">Where to go</span><b>${SET[k]}</b><span class="mut" style="font-size:14px">${k!==c.care?'Upgraded because of '+(F.length?'warning signs':'severity'):''}</span><a class="btn" href="#care" style="margin-inline-start:auto;min-height:40px">Find nearby</a></div>
+ <div class="dl"><div><h4>What to expect</h4><p>${esc(c.ex)}</p></div><div><h4>What you can do now</h4><p>${esc(c.now)}</p></div></div>
+ ${x.miss.length&&!x.picked?`<p class="mut" style="font-size:14px">Also common with this: ${x.miss.map(s=>SYM[s].n.toLowerCase()).join(', ')}. Tap them on the body if you have them.</p>`:''}
+ <a class="btn" href="#costs" style="align-self:flex-start">See cost estimate</a>`;
+}
+
+/* ---------- costs ---------- */
+const PLAN=.9; // insurer-negotiated rates average about 90% of hospital cash prices (Health Affairs 2023: 58% vs 64% of list price)
+const RXG=12,RXB=36; // average generic and preferred-brand copays (KFF)
+const SK=Object.keys(SRC);
+const sref=s=>s?s.split(',').map(k=>SK.indexOf(k)+1).filter(Boolean):[];
+function lines(c,set){
+ const L=VIS[set].map(v=>({n:v.n,d:v.d,lo:v.r[0],hi:v.r[1],k:'v',s:v.s}));
+ if(!c)return L;
+ [...(c.t||[]),...(c.x||[])].forEach(id=>{
+  const it=IT[id];
+  if(it.rx){L.push({n:it.n,d:it.d,lo:it.o[0],hi:it.o[1],k:it.otc?'otc':'rx',brand:it.brand,s:it.s});return}
+  if(it.at.includes(set)){
+   if(set==='er'&&!it.e){L.push({n:it.n,d:'Usually billed inside the ER facility fee',lo:0,hi:0,k:'inc',s:it.s});return}
+   const r=set==='er'?it.e:it.o;L.push({n:it.n,d:it.d,lo:r[0],hi:r[1],k:'s',later:it.later,s:it.s});return}
+  if(it.ref){L.push({n:it.n,d:'Referred to an outside imaging center or clinic',lo:it.o[0],hi:it.o[1],k:'s',ref:1,s:it.s});return}
+  L.push({n:it.n,d:'Usually not offered here',lo:0,hi:0,k:'na'});
+ });
+ (c.m||[]).forEach(m=>L.push({n:m.n,d:'Possible, not included in the total',lo:m.r[0],hi:m.r[1],k:'mb',s:m.s}));
+ return L;
+}
+function total(c,set){
+ const L=lines(c,set).filter(l=>l.k==='v'||l.k==='s'||l.k==='rx'||l.k==='otc'),I=st.ins;
+ const cash=[0,1].map(j=>L.reduce((a,l)=>a+(j?l.hi:l.lo),0));
+ const cp=+I['cp_'+set]||0,D=+I.ded||0,co=Math.min(+I.coi||0,100)/100,M=I.oop===''?Infinity:(+I.oop||0);
+ const ins=[0,1].map(j=>{
+  const v=x=>j?x.hi:x.lo;
+  const visitAllowed=L.filter(l=>l.k==='v').reduce((a,l)=>a+PLAN*v(l),0);
+  const svc=L.filter(l=>l.k==='s').reduce((a,l)=>a+PLAN*v(l),0);
+  const pool=svc+(cp>0?0:visitAllowed);
+  const ded=Math.min(pool,D),coin=Math.max(0,pool-D)*co;
+  const rx=L.filter(l=>l.k==='rx').reduce((a,l)=>a+(j&&l.brand?RXB:RXG),0);
+  const otc=L.filter(l=>l.k==='otc').reduce((a,l)=>a+v(l),0);
+  const covered=Math.min(cp+ded+coin+rx,M);
+  const allowed=visitAllowed+svc;
+  return{cp,ded,coin,rx,otc,t:covered+otc,plan:Math.max(0,allowed-Math.min(cp+ded+coin,M)),viaDed:cp===0};
+ });
+ return{cash,ins,L};
+}
+function renderCost(){
+ const c=st.sel&&CM[st.sel],set=st.set,T=total(c,set),ins=st.cov==='ins';
+ $('#insf').hidden=!ins;
+ $('#cth').textContent=c?`What ${c.n.toLowerCase().replace(/\(.*\)/,'').trim()} could cost`:'What a visit could cost';
+ const vis=lines(c,set),mx=Math.max(...vis.map(l=>l.hi),1);
+ $('#items').innerHTML=vis.map(l=>{
+  const pl=ins&&(l.k==='s'||(l.k==='v'&&!(+st.ins['cp_'+set]>0)));
+  const lo=pl?l.lo*PLAN:l.lo,hi=pl?l.hi*PLAN:l.hi;
+  const pr=l.k==='na'?'—':l.k==='inc'?'Included':ins&&l.k==='v'&&+st.ins['cp_'+set]>0?'Copay':ins&&l.k==='rx'?(l.brand?'$12 – $36 copay':'$12 copay'):rng(lo,hi);
+  const sr=sref(l.s);
+  return`<div class="it ${l.k}"><div><div class="nm">${esc(l.n)}</div><div class="nt">${esc(l.d)}${pl?' · plan rate':''}${l.later?' · per session':''}${sr.length?` · <a href="#src" class="sr">source ${sr.join(', ')}</a>`:''}</div></div><div class="pr">${pr}</div>
+  ${l.k==='na'||l.k==='inc'?'':`<div class="rb"><i style="left:${lo/mx*100}%;width:${Math.max((hi-lo)/mx*100,1)}%"></i></div>`}</div>`}).join('');
+ const k=c?careFor(c,F):'pcp';let warn='';
+ if(c&&k==='er'&&set!=='er')warn='This usually needs an emergency room. A clinic will likely send you on, and you could pay twice.';
+ else if(c&&k==='pcp'&&set==='er')warn='An ER visit for this usually costs far more than needed. Primary or urgent care can handle it.';
+ if(!c)warn='Add symptoms to include tests and treatments. This shows the visit fee only.';
+ const I=T.ins,big=[...T.L].sort((a,b)=>b.hi-a.hi)[0];
+ $('#tot').innerHTML=`<span class="sub">${ins?'Your estimated out-of-pocket':'Estimated total, cash price'} · ${SET[set]}</span>
+ <div class="big">${ins?rng(I[0].t,I[1].t):rng(T.cash[0],T.cash[1])}</div>
+ ${ins?`<div class="sum">${I[0].viaDed?'<div><span>Visit fee</span><span>through deductible</span></div>':`<div><span>Visit copay</span><span>${money(I[0].cp)}</span></div>`}<div><span>Toward your deductible</span><span>${rng(I[0].ded,I[1].ded)}</span></div><div><span>Coinsurance (${Math.min(+st.ins.coi||0,100)}%)</span><span>${rng(I[0].coin,I[1].coin)}</span></div>${I[1].rx?`<div><span>Prescription copays</span><span>${rng(I[0].rx,I[1].rx)}</span></div>`:''}${I[1].otc?`<div><span>Over-the-counter</span><span>${rng(I[0].otc,I[1].otc)}</span></div>`:''}<div><span>Your plan pays about</span><span>${rng(I[0].plan,I[1].plan)}</span></div></div>`
+ :`<div class="sum"><div><span>Biggest cost</span><span>${esc(big?big.n:'Visit')}</span></div><div><span>Before you go</span><span>Ask for the self-pay price</span></div></div>`}
+ ${warn?`<div class="warn">${warn}</div>`:''}`;
+ const all=['pcp','uc','er'].map(s=>{const t=total(c,s);return{s,r:ins?[t.ins[0].t,t.ins[1].t]:t.cash}}),M=Math.max(...all.map(a=>a.r[1]),1);
+ $('#cmp').innerHTML=`<span class="lbl" style="margin:0">Same issue, three settings</span>`+all.map(a=>`<div class="row ${a.s===set?'on':''}"><span>${SET[a.s]}</span><span class="tr"><i style="left:${a.r[0]/M*100}%;width:${Math.max((a.r[1]-a.r[0])/M*100,1.5)}%"></i></span><span class="v">${rng(a.r[0],a.r[1])}</span></div>`).join('');
+}
+document.addEventListener('click',e=>{if(e.target.closest('.sr'))$('#src').open=true});
+$('#srcl').innerHTML=SK.map((k,i)=>`<li id="s${i+1}"><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('');
+$$('#insf input').forEach(i=>{i.value=st.ins[i.id];i.addEventListener('input',()=>{st.ins[i.id]=i.value===''&&i.id==='oop'?'':Math.max(0,+i.value||0);save();renderCost();renderCare()})});
+
+/* ---------- care finder ---------- */
+const TY={er:{n:'Emergency room',q:'emergency room',tier:4,best:'Warning signs, severe pain, breathing trouble, serious injuries. Open 24/7.',col:'#c4241b'},uc:{n:'Urgent care',q:'urgent care',tier:2,best:'Same-day issues like infections, sprains, cuts and fevers. Walk-ins welcome.',col:'#d97706'},pcp:{n:'Primary care',q:'primary care doctor',tier:1,best:'Ongoing or mild issues, follow-ups and referrals. Usually needs an appointment.',col:'#2447e6'},sp:{n:'Specialist',q:'specialist',tier:3,best:'',col:'#6b7280'}};
+const tier=n=>'$'.repeat(n)+`<span>${'$'.repeat(4-n)}</span>`;
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const gd=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d);
+const am=q=>'https://maps.apple.com/?q='+encodeURIComponent(q);
+const where=()=>st.loc?`${st.loc.lat.toFixed(4)},${st.loc.lon.toFixed(4)}`:(st.zip||'me');
+function estFor(k){const c=st.sel&&CM[st.sel];if(k==='sp')return'';const t=total(c,k);const r=st.cov==='ins'?[t.ins[0].t,t.ins[1].t]:t.cash;return rng(r[0],r[1])}
+function renderCare(){
+ const c=st.sel&&CM[st.sel],rec=c?careFor(c,F):'pcp';
+ const spn=c&&c.sp?c.sp:'Specialist';$('#ftsp').textContent=spn;
+ $('#fsub').textContent=c?`Matched to ${c.n.toLowerCase()}: ${SET[rec].toLowerCase()} is the best fit. Enter a city or ZIP, or use your location.`:'Enter a city or ZIP, or use your location.';
+ if(st.places){renderLive();return}
+ const types=['er','uc','pcp','sp'].filter(k=>st.ft==='all'||st.ft===k).filter(k=>k!=='sp'||(c&&c.sp));
+ const near=st.loc?'near '+where():st.zip?'near '+st.zip:'near me';
+ $('#cres').innerHTML=(st.note?`<div class="note">${esc(st.note)}</div>`:'')+`<div class="tg">${types.map(k=>{
+  const t=TY[k],q=(k==='sp'?c.spq||c.sp:t.q)+' '+near,est=estFor(k);
+  return`<div class="tc ${k===rec?'rec':''}"><div class="top"><h3>${k==='sp'?esc(spn):t.n}</h3>${k===rec?`<span class="pill ${k==='er'?'er':''}">Best fit</span>`:''}</div>
+  <div class="tier" aria-label="Price tier ${t.tier} of 4">${tier(t.tier)}</div>
+  <p>${k==='sp'?`For follow-up on ${esc(c.n.toLowerCase())}. Often needs a referral, depending on your plan.`:t.best}</p>
+  ${est?`<p><b style="color:var(--ink)">${est}</b> estimated for this issue</p>`:''}
+  <p>Insurance: call ahead or check your plan’s directory to confirm in-network.</p>
+  <div class="acts"><a class="btn pri" href="${gd(q)}" target="_blank" rel="noopener">Directions to nearest</a><a class="btn" href="${gm(q)}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="${am(q)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`}).join('')}</div>`;
+}
+
+/* live lookup (works when the page is hosted on a normal site) */
+function hav(a,b,c,d){const R=3958.8,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+async function jfetch(u,o){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(u,{...o,signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+function classify(t){
+ const nm=(t.name||'')+' '+(t.healthcare||'');
+ const spc=(t['healthcare:speciality']||'').toLowerCase();
+ if(t.amenity==='hospital'||t.healthcare==='hospital')return t.emergency==='no'?'pcp':'er';
+ if(/urgent|walk.?in|immediate|express|minute ?clinic|citymd|patient first|medexpress|afc|carenow|concentra/i.test(nm)||t.healthcare==='urgent_care')return'uc';
+ if(spc&&!/general|family|primary/.test(spc))return'sp';
+ return'pcp';
+}
+async function liveSearch(lat,lon,label){
+ $('#cres').innerHTML='<div class="prog" role="status">Looking up hospitals and clinics near '+esc(label)+'…</div>';
+ const OP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+ const q=R=>{const a=`(around:${R},${lat},${lon})`;return`[out:json][timeout:25];(nwr["amenity"="hospital"]${a};nwr["healthcare"="hospital"]${a};nwr["amenity"="clinic"]${a};nwr["healthcare"="clinic"]${a};nwr["amenity"="doctors"]${a};nwr["healthcare"="doctor"]${a};nwr["healthcare"="urgent_care"]${a};);out center tags 250;`};
+ const run=async ql=>{let err;for(const u of OP){try{return await jfetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}})}catch(e){err=e}}throw err};
+ let d=await run(q(8000));
+ if((d.elements||[]).length<12)d=await run(q(25000));
+ const seen=new Set();
+ st.places=(d.elements||[]).map(e=>{const t=e.tags||{},y=e.lat??e.center?.lat,x=e.lon??e.center?.lon;if(y==null||!t.name)return null;
+  const key=t.name+Math.round(y*500);if(seen.has(key))return null;seen.add(key);
+  return{name:t.name,k:classify(t),spc:t['healthcare:speciality']||'',lat:y,lon:x,mi:hav(lat,lon,y,x),addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' '),ph:t.phone||t['contact:phone']||'',web:t.website||t['contact:website']||''}}).filter(Boolean).sort((a,b)=>a.mi-b.mi);
+ st.origin={lat,lon,label};st.note='';
+ renderLive();
+}
+let map=null,mk=[];
+function loadLeaflet(){return new Promise((res,rej)=>{if(window.L)return res();const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function renderLive(){
+ const c=st.sel&&CM[st.sel],rec=c?careFor(c,F):'pcp',spk=c&&c.spk?new RegExp(c.spk,'i'):null;
+ let P=st.places.filter(p=>st.ft==='all'||p.k===st.ft||(st.ft==='sp'&&p.k==='sp'));
+ if(st.ft==='sp'&&spk){const m=P.filter(p=>spk.test(p.spc+' '+p.name));if(m.length)P=m}
+ P=P.slice(0,40);
+ const spq=c?(c.spq||c.sp||'specialist'):'specialist';
+ $('#cres').innerHTML=`<div class="note">${P.length} places near ${esc(st.origin.label)}, nearest first. Listings come from OpenStreetMap and may be incomplete. <a href="${gm((st.ft==='sp'?spq:TY[st.ft==='all'?rec:st.ft].q)+' near '+st.origin.lat+','+st.origin.lon)}" target="_blank" rel="noopener">See more on Google Maps</a>. <button class="lnk" id="reset" style="min-height:0;padding:0">Clear results</button></div>
+ <div class="live"><div class="ll" id="ll">${P.length?P.map((p,i)=>{const t=TY[p.k];return`<div class="pl" data-i="${i}"><div><div class="nm">${esc(p.name)}</div></div><div class="ds">${p.mi.toFixed(1)} mi</div>
+ <div class="mt"><span class="pill ${p.k==='er'?'er':''}">${p.k==='sp'&&p.spc?esc(p.spc.split(';')[0].replace(/_/g,' ')):t.n}</span><span class="tier" style="font:600 13px Inter">${tier(t.tier)}</span>${p.k!=='sp'?`<span>${estFor(p.k)} est.</span>`:''}${p.addr?`<span>${esc(p.addr)}</span>`:''}${p.ph?`<span>${esc(p.ph)}</span>`:''}<span>Insurance: call to confirm</span></div>
+ <div class="acts"><a class="btn pri" href="${gd(p.lat+','+p.lon)}" target="_blank" rel="noopener">Get directions</a><a class="btn" href="https://maps.apple.com/?daddr=${p.lat},${p.lon}" target="_blank" rel="noopener">Apple Maps</a>${p.ph?`<a class="btn" href="tel:${esc(p.ph.replace(/[^+\d]/g,''))}">Call</a>`:''}</div></div>`}).join(''):'<div class="prog">Nothing of this type found nearby. Try another type or the Google Maps link above.</div>'}</div><div id="map" aria-label="Map of nearby care"></div></div>`;
+ $('#reset').onclick=()=>{st.places=null;renderCare()};
+ loadLeaflet().then(()=>{
+  if(map){map.remove();map=null}
+  map=L.map('map',{scrollWheelZoom:false}).setView([st.origin.lat,st.origin.lon],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+  L.circleMarker([st.origin.lat,st.origin.lon],{radius:7,color:'#fff',weight:3,fillColor:'#0b0b0c',fillOpacity:1}).addTo(map).bindTooltip('You');
+  mk=P.map(p=>L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:TY[p.k].col,fillOpacity:1}).addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${TY[p.k].n} · ${p.mi.toFixed(1)} mi<br><a href="${gd(p.lat+','+p.lon)}" target="_blank" rel="noopener">Directions</a>`));
+  if(P.length)map.fitBounds(L.featureGroup(mk).getBounds().pad(.15));
+ }).catch(()=>{$('#map').innerHTML='<div class="prog">The map couldn’t load. Directions links still work.</div>'});
+ $('#ll').onclick=e=>{const el=e.target.closest('.pl');if(!el||e.target.closest('a'))return;const i=+el.dataset.i;$$('.pl').forEach(x=>x.classList.toggle('on',x===el));if(map&&mk[i]){map.setView(mk[i].getLatLng(),15);mk[i].openPopup()}};
+}
+function fallback(note){st.places=null;st.note=note;renderCare()}
+$('#ff').addEventListener('submit',async e=>{
+ e.preventDefault();const v=$('#zip').value.trim();if(!v)return;st.zip=v;st.loc=null;save();
+ $('#cres').innerHTML='<div class="prog" role="status">Finding '+esc(v)+'…</div>';
+ try{
+  const g=await jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(v));
+  if(!g.length){fallback(`Couldn’t find “${v}”. Try a ZIP code or “City, State”.`);return}
+  await liveSearch(+g[0].lat,+g[0].lon,g[0].display_name.split(',').slice(0,2).join(','));
+ }catch(err){fallback(`Live listings aren’t available in this view, so each option below opens real results near ${v} in your maps app, with turn-by-turn directions.`)}
+});
+$('#geo').onclick=()=>{
+ if(!navigator.geolocation){fallback('Location isn’t available here. These links search near your current location once your maps app opens.');return}
+ $('#cres').innerHTML='<div class="prog" role="status">Getting your location…</div>';
+ navigator.geolocation.getCurrentPosition(async p=>{
+  st.loc={lat:p.coords.latitude,lon:p.coords.longitude};st.zip='';
+  try{await liveSearch(st.loc.lat,st.loc.lon,'your location')}catch(err){fallback('Live listings aren’t available in this view. These links open results near your location in your maps app.')}
+ },()=>{st.loc=null;fallback('Location access isn’t available in this view. These links search near you once your maps app opens.')},{timeout:9000,maximumAge:300000});
+};
+$('#zip').value=st.zip;
+
+paintBody();update();
+}
+</script>
+</body>
+</html>
