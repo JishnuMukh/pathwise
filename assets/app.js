@@ -29,12 +29,12 @@
     if (p.ins) Object.keys(DEF_INS).forEach((k) => { if (k in p.ins) st.ins[k] = p.ins[k]; });
     if (p.cov === 'ins' || p.cov === 'cash') st.cov = p.cov;
     if (typeof p.zip === 'string') st.zip = p.zip;
-  } catch (e) { /* storage unavailable: start fresh */ }
+  } catch { /* storage unavailable: start fresh */ }
   function save() {
     try {
       sessionStorage.setItem('pw-session', JSON.stringify({ sym: [...st.sym], region: st.region, sel: st.sel, sex: st.sex, view: st.view, sev: st.sev, dur: st.dur, pinned: st.pinned, set: st.set, setTouched: st.setTouched }));
       localStorage.setItem('pw-prefs', JSON.stringify({ ins: st.ins, cov: st.cov, zip: st.zip }));
-    } catch (e) { /* storage unavailable */ }
+    } catch { /* storage unavailable */ }
   }
 
   /* ---------- ranking and warning signs ---------- */
@@ -146,14 +146,14 @@
       const full = a + b;
       const show = (i) => { ta.textContent = full.slice(0, Math.min(i, a.length)); tb.textContent = i > a.length ? full.slice(a.length, i) : ''; };
       let typed = false;
-      try { typed = sessionStorage.getItem('pw-typed') === '1'; } catch (e) { /* ignore */ }
+      try { typed = sessionStorage.getItem('pw-typed') === '1'; } catch { /* ignore */ }
       if (reduceMotion || typed) { show(full.length); t.classList.add('done'); } else {
         let i = 0;
         const step = () => {
           i++;
           show(i);
           if (i < full.length) setTimeout(step, i === a.length ? 220 : 55);
-          else { t.classList.add('done'); try { sessionStorage.setItem('pw-typed', '1'); } catch (e) { /* ignore */ } }
+          else { t.classList.add('done'); try { sessionStorage.setItem('pw-typed', '1'); } catch { /* ignore */ } }
         };
         setTimeout(step, 450);
       }
@@ -668,7 +668,7 @@
       };
       const op = opPlaces(o).then(merge, () => null);
       let nomOk = true;
-      try { merge(await nomPlaces(o)); } catch (e) { nomOk = false; }
+      try { merge(await nomPlaces(o)); } catch { nomOk = false; }
       if (!nomOk || !all.length) { await op; if (id === searchId && !all.length) throw new Error('no data'); }
     }
     const fallback = (note) => { st.places = null; st.note = note; renderCare(); };
@@ -688,7 +688,7 @@
         const g = await jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(v));
         if (!g.length) { st.places = null; st.note = ''; renderCare(); showErr(`We couldn’t find “${v}”. Try a 5-digit ZIP code or “City, State”.`); return; }
         await liveSearch(+g[0].lat, +g[0].lon, g[0].display_name.split(',').slice(0, 2).join(','));
-      } catch (err) { fallback(`Live listings couldn’t load right now; the map data service may be busy. Each option below opens real results near ${v} in your maps app, with directions.`); }
+      } catch { fallback(`Live listings couldn’t load right now; the map data service may be busy. Each option below opens real results near ${v} in your maps app, with directions.`); }
     });
     $('#geo').onclick = () => {
       showErr('');
@@ -696,7 +696,7 @@
       $('#cres').innerHTML = '<div class="prog" role="status">Getting your location…</div>';
       navigator.geolocation.getCurrentPosition(async (p) => {
         st.loc = { lat: p.coords.latitude, lon: p.coords.longitude }; st.zip = '';
-        try { await liveSearch(st.loc.lat, st.loc.lon, 'your location'); } catch (err) { fallback('Live listings couldn’t load right now. These links open results near your location in your maps app.'); }
+        try { await liveSearch(st.loc.lat, st.loc.lon, 'your location'); } catch { fallback('Live listings couldn’t load right now. These links open results near your location in your maps app.'); }
       }, () => { st.loc = null; fallback('Location access was blocked. Search a city or ZIP code instead, or use these links.'); }, { timeout: 9000, maximumAge: 300000 });
     };
     zip.value = st.zip;
