@@ -753,7 +753,7 @@ $('#srcl').innerHTML=SK.map((k,i)=>`<li id="s${i+1}"><a href="${SRC[k][1]}" targ
 $$('#insf input').forEach(i=>{i.value=st.ins[i.id];i.addEventListener('input',()=>{st.ins[i.id]=i.value===''&&i.id==='oop'?'':Math.max(0,+i.value||0);save();renderCost();renderCare()})});
 
 /* ---------- care finder ---------- */
-const TY={er:{n:'Emergency room',q:'emergency room',tier:4,best:'Warning signs, severe pain, breathing trouble, serious injuries. Open 24/7.',col:'#c4241b'},uc:{n:'Urgent care',q:'urgent care',tier:2,best:'Same-day issues like infections, sprains, cuts and fevers. Walk-ins welcome.',col:'#d97706'},pcp:{n:'Primary care',q:'primary care doctor',tier:1,best:'Ongoing or mild issues, follow-ups and referrals. Usually needs an appointment.',col:'#2447e6'},sp:{n:'Specialist',q:'specialist',tier:3,best:'',col:'#6b7280'}};
+const TY={er:{n:'Emergency room',q:'emergency room',tier:4,best:'Warning signs, severe pain, breathing trouble, serious injuries. Open 24/7.',col:'#c4241b'},hosp:{n:'Hospital, ER not confirmed',q:'hospital',tier:4,best:'',col:'#e0766c'},uc:{n:'Urgent care',q:'urgent care',tier:2,best:'Same-day issues like infections, sprains, cuts and fevers. Walk-ins welcome.',col:'#d97706'},pcp:{n:'Primary care',q:'primary care doctor',tier:1,best:'Ongoing or mild issues, follow-ups and referrals. Usually needs an appointment.',col:'#2447e6'},sp:{n:'Specialist',q:'specialist',tier:3,best:'',col:'#6b7280'}};
 const tier=n=>'$'.repeat(n)+`<span>${'$'.repeat(4-n)}</span>`;
 const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const gd=d=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d);
@@ -779,40 +779,68 @@ function renderCare(){
 
 /* live lookup (works when the page is hosted on a normal site) */
 function hav(a,b,c,d){const R=3958.8,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-async function jfetch(u,o){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(u,{...o,signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function jfetch(u,o,ms=12000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{...o,signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
 function classify(t){
  const nm=(t.name||'')+' '+(t.healthcare||'');
  const spc=(t['healthcare:speciality']||'').toLowerCase();
- if(t.amenity==='hospital'||t.healthcare==='hospital')return t.emergency==='no'?'pcp':'er';
- if(/urgent|walk.?in|immediate|express|minute ?clinic|citymd|patient first|medexpress|afc|carenow|concentra/i.test(nm)||t.healthcare==='urgent_care')return'uc';
- if(spc&&!/general|family|primary/.test(spc))return'sp';
+ if(t.amenity==='hospital'||t.healthcare==='hospital')return t.emergency==='yes'?'er':t.emergency==='no'?'pcp':'hosp';
+ if(/urgent|walk.?in|immediate care|express care|minute ?clinic|citymd|patient first|medexpress|carenow|concentra|gohealth|afc /i.test(nm)||t.healthcare==='urgent_care')return'uc';
+ if(spc&&!/general|family|primary|internal/.test(spc))return'sp';
  return'pcp';
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toPlace(t,y,x,o){
+ if(y==null||!t.name)return null;
+ return{name:t.name,k:classify(t),spc:t['healthcare:speciality']||'',lat:+y,lon:+x,mi:hav(o.lat,o.lon,+y,+x),addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' '),ph:t.phone||t['contact:phone']||''};
+}
+// Nominatim (fast) for hospitals, clinics and doctors; 1 request per second per its usage policy
+async function nomPlaces(o){
+ const dy=.16,dx=.16/Math.cos(o.lat*Math.PI/180),vb=[o.lon-dx,o.lat+dy,o.lon+dx,o.lat-dy].map(n=>n.toFixed(4)).join(',');
+ const out=[];
+ for(const [i,a] of ['hospital','clinic','doctors'].entries()){
+  if(i)await sleep(1100);
+  const j=await jfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&bounded=1&limit=40&extratags=1&addressdetails=1&amenity='+a+'&viewbox='+vb);
+  j.forEach(r=>{const ad=r.address||{},t={...(r.extratags||{}),name:r.name,[r.category]:r.type,'addr:housenumber':ad.house_number,'addr:street':ad.road,'addr:city':ad.city||ad.town||ad.village||ad.suburb};out.push(toPlace(t,r.lat,r.lon,o))});
+ }
+ return out.filter(Boolean);
+}
+// Overpass (fuller, sometimes slow or busy): main server, then a public mirror
+async function opPlaces(o){
+ const OP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+ const a=`(around:12000,${o.lat},${o.lon})`;
+ const ql=`[out:json][timeout:30];(nwr["amenity"="hospital"]${a};nwr["healthcare"="hospital"]${a};nwr["amenity"="clinic"]${a};nwr["healthcare"="clinic"]${a};nwr["amenity"="doctors"]${a};nwr["healthcare"="doctor"]${a};nwr["healthcare"="urgent_care"]${a};);out center tags 300;`;
+ let err;
+ for(const u of OP){try{const d=await jfetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}},35000);return(d.elements||[]).map(e=>toPlace(e.tags||{},e.lat??e.center?.lat,e.lon??e.center?.lon,o)).filter(Boolean)}catch(e){err=e}}
+ throw err;
+}
+let searchId=0;
 async function liveSearch(lat,lon,label){
+ const id=++searchId,o={lat,lon,label};
  $('#cres').innerHTML='<div class="prog" role="status">Looking up hospitals and clinics near '+esc(label)+'…</div>';
- const OP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
- const q=R=>{const a=`(around:${R},${lat},${lon})`;return`[out:json][timeout:25];(nwr["amenity"="hospital"]${a};nwr["healthcare"="hospital"]${a};nwr["amenity"="clinic"]${a};nwr["healthcare"="clinic"]${a};nwr["amenity"="doctors"]${a};nwr["healthcare"="doctor"]${a};nwr["healthcare"="urgent_care"]${a};);out center tags 250;`};
- const run=async ql=>{let err;for(const u of OP){try{return await jfetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}})}catch(e){err=e}}throw err};
- let d=await run(q(8000));
- if((d.elements||[]).length<12)d=await run(q(25000));
- const seen=new Set();
- st.places=(d.elements||[]).map(e=>{const t=e.tags||{},y=e.lat??e.center?.lat,x=e.lon??e.center?.lon;if(y==null||!t.name)return null;
-  const key=t.name+Math.round(y*500);if(seen.has(key))return null;seen.add(key);
-  return{name:t.name,k:classify(t),spc:t['healthcare:speciality']||'',lat:y,lon:x,mi:hav(lat,lon,y,x),addr:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' '),ph:t.phone||t['contact:phone']||'',web:t.website||t['contact:website']||''}}).filter(Boolean).sort((a,b)=>a.mi-b.mi);
- st.origin={lat,lon,label};st.note='';
- renderLive();
+ let all=[];
+ const merge=arr=>{
+  if(id!==searchId)return;
+  const seen=new Map();
+  [...all,...arr].forEach(p=>{const key=p.name.toLowerCase()+'|'+Math.round(p.lat*300)+'|'+Math.round(p.lon*300);const prev=seen.get(key);seen.set(key,prev?{...prev,k:prev.k==='hosp'&&p.k==='er'?'er':prev.k,ph:prev.ph||p.ph,addr:prev.addr||p.addr,spc:prev.spc||p.spc}:p)});
+  all=[...seen.values()].sort((a,b)=>a.mi-b.mi);
+  st.places=all;st.origin=o;st.note='';renderLive();
+ };
+ const op=opPlaces(o).then(merge,()=>null);
+ let nomOk=true;
+ try{merge(await nomPlaces(o))}catch(e){nomOk=false}
+ if(!nomOk||!all.length){await op;if(id===searchId&&!all.length)throw new Error('no data')}
 }
 let map=null,mk=[];
 function loadLeaflet(){return new Promise((res,rej)=>{if(window.L)return res();const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function renderLive(){
  const c=st.sel&&CM[st.sel],rec=c?careFor(c,F):'pcp',spk=c&&c.spk?new RegExp(c.spk,'i'):null;
- let P=st.places.filter(p=>st.ft==='all'||p.k===st.ft||(st.ft==='sp'&&p.k==='sp'));
+ let P=st.places.filter(p=>st.ft==='all'||p.k===st.ft||(st.ft==='er'&&p.k==='hosp'));
  if(st.ft==='sp'&&spk){const m=P.filter(p=>spk.test(p.spc+' '+p.name));if(m.length)P=m}
  P=P.slice(0,40);
  const spq=c?(c.spq||c.sp||'specialist'):'specialist';
  $('#cres').innerHTML=`<div class="note">${P.length} places near ${esc(st.origin.label)}, nearest first. Listings come from OpenStreetMap and may be incomplete. <a href="${gm((st.ft==='sp'?spq:TY[st.ft==='all'?rec:st.ft].q)+' near '+st.origin.lat+','+st.origin.lon)}" target="_blank" rel="noopener">See more on Google Maps</a>. <button class="lnk" id="reset" style="min-height:0;padding:0">Clear results</button></div>
  <div class="live"><div class="ll" id="ll">${P.length?P.map((p,i)=>{const t=TY[p.k];return`<div class="pl" data-i="${i}"><div><div class="nm">${esc(p.name)}</div></div><div class="ds">${p.mi.toFixed(1)} mi</div>
- <div class="mt"><span class="pill ${p.k==='er'?'er':''}">${p.k==='sp'&&p.spc?esc(p.spc.split(';')[0].replace(/_/g,' ')):t.n}</span><span class="tier" style="font:600 13px Inter">${tier(t.tier)}</span>${p.k!=='sp'?`<span>${estFor(p.k)} est.</span>`:''}${p.addr?`<span>${esc(p.addr)}</span>`:''}${p.ph?`<span>${esc(p.ph)}</span>`:''}<span>Insurance: call to confirm</span></div>
+ <div class="mt"><span class="pill ${p.k==='er'||p.k==='hosp'?'er':''}">${p.k==='sp'&&p.spc?esc(p.spc.split(';')[0].replace(/_/g,' ')):t.n}</span><span class="tier" style="font:600 13px Inter">${tier(t.tier)}</span>${p.k!=='sp'?`<span>${estFor(p.k==='hosp'?'er':p.k)} est.</span>`:''}${p.addr?`<span>${esc(p.addr)}</span>`:''}${p.ph?`<span>${esc(p.ph)}</span>`:''}<span>Insurance: call to confirm</span></div>
  <div class="acts"><a class="btn pri" href="${gd(p.lat+','+p.lon)}" target="_blank" rel="noopener">Get directions</a><a class="btn" href="https://maps.apple.com/?daddr=${p.lat},${p.lon}" target="_blank" rel="noopener">Apple Maps</a>${p.ph?`<a class="btn" href="tel:${esc(p.ph.replace(/[^+\d]/g,''))}">Call</a>`:''}</div></div>`}).join(''):'<div class="prog">Nothing of this type found nearby. Try another type or the Google Maps link above.</div>'}</div><div id="map" aria-label="Map of nearby care"></div></div>`;
  $('#reset').onclick=()=>{st.places=null;renderCare()};
  loadLeaflet().then(()=>{
@@ -833,14 +861,14 @@ $('#ff').addEventListener('submit',async e=>{
   const g=await jfetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(v));
   if(!g.length){fallback(`Couldn’t find “${v}”. Try a ZIP code or “City, State”.`);return}
   await liveSearch(+g[0].lat,+g[0].lon,g[0].display_name.split(',').slice(0,2).join(','));
- }catch(err){fallback(`Live listings aren’t available in this view, so each option below opens real results near ${v} in your maps app, with turn-by-turn directions.`)}
+ }catch(err){fallback(`Live listings couldn’t load right now (the map data service may be busy, or this view blocks it). Each option below opens real results near ${v} in your maps app, with turn-by-turn directions.`)}
 });
 $('#geo').onclick=()=>{
  if(!navigator.geolocation){fallback('Location isn’t available here. These links search near your current location once your maps app opens.');return}
  $('#cres').innerHTML='<div class="prog" role="status">Getting your location…</div>';
  navigator.geolocation.getCurrentPosition(async p=>{
   st.loc={lat:p.coords.latitude,lon:p.coords.longitude};st.zip='';
-  try{await liveSearch(st.loc.lat,st.loc.lon,'your location')}catch(err){fallback('Live listings aren’t available in this view. These links open results near your location in your maps app.')}
+  try{await liveSearch(st.loc.lat,st.loc.lon,'your location')}catch(err){fallback('Live listings couldn’t load right now. These links open results near your location in your maps app.')}
  },()=>{st.loc=null;fallback('Location access isn’t available in this view. These links search near you once your maps app opens.')},{timeout:9000,maximumAge:300000});
 };
 $('#zip').value=st.zip;
