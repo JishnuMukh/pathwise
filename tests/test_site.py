@@ -322,3 +322,28 @@ def test_care_zip_persists(make_page):
     _search(pg)
     pg.reload()
     assert pg.input_value("#zip") == "07102"
+
+
+def test_care_hospital_without_er_is_not_primary_care_or_best_er(make_page, base_url):
+    pg = make_page("check.html")
+    pg.fill("#q", "worst-ever")
+    pg.keyboard.press("Enter")
+    pg.goto(f"{base_url}/care.html")
+    _search(pg)
+    card = pg.locator(".pl", has_text="Old Town Hospital")
+    assert card.locator(".pill").inner_text() == "Hospital, no ER"
+    best = pg.locator(".grp >> nth=0").evaluate("h => { const out = []; let n = h.nextElementSibling; while (n && !n.matches('.grp')) { out.push(n.querySelector('.nm').textContent); n = n.nextElementSibling; } return out; }")
+    assert "Old Town Hospital" not in best
+
+
+def test_tap_in_the_gap_between_muscles_picks_nearest_area(make_page):
+    pg = make_page("check.html")
+    g = pg.locator("#body g[data-r=chest]")
+    g.scroll_into_view_if_needed()
+    pt = pg.evaluate("""() => { const b = document.querySelector('#body g[data-r=chest]').getBoundingClientRect();
+        for (let i = 0; i < 60; i++) { const x = b.left + b.width * (i + .5) / 60, y = b.top + b.height / 2; const el = document.elementFromPoint(x, y);
+        if (el && el.tagName === 'svg') return [x, y]; } return null; }""")
+    if pt is None:
+        pytest.skip("no gap at this size")
+    pg.mouse.click(*pt)
+    assert pg.locator("#body g[data-r=chest]").get_attribute("aria-pressed") == "true"

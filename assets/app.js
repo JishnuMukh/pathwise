@@ -194,7 +194,18 @@
       if (need && need !== st.view) { st.view = need; drawBody(); } else paintBody();
       save(); renderReg(); renderSteps();
     };
-    svg.addEventListener('click', (e) => { const g = e.target.closest('g[data-r]'); if (g) pickRegion(g.dataset.r); });
+    // A tap that lands in a small gap between muscles (like the middle of the chest) picks the nearest area.
+    const nearRegion = (x, y) => {
+      for (const r of [5, 10, 16]) {
+        for (let a = 0; a < 8; a++) {
+          const el = document.elementFromPoint(x + r * Math.cos((a * Math.PI) / 4), y + r * Math.sin((a * Math.PI) / 4));
+          const g = el && el.closest && el.closest('#body g[data-r]');
+          if (g) return g;
+        }
+      }
+      return null;
+    };
+    svg.addEventListener('click', (e) => { const g = e.target.closest('g[data-r]') || nearRegion(e.clientX, e.clientY); if (g) pickRegion(g.dataset.r); });
     svg.addEventListener('keydown', (e) => { const g = e.target.closest('g[data-r]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRegion(g.dataset.r); } });
     svg.addEventListener('pointermove', (e) => {
       const g = e.target.closest('g[data-r]');
@@ -519,7 +530,7 @@
     const classify = (t) => {
       const nm = (t.name || '') + ' ' + (t.healthcare || '');
       const spc = (t['healthcare:speciality'] || '').toLowerCase();
-      if (t.amenity === 'hospital' || t.healthcare === 'hospital') return t.emergency === 'yes' ? 'er' : t.emergency === 'no' ? 'pcp' : 'hosp';
+      if (t.amenity === 'hospital' || t.healthcare === 'hospital') return t.emergency === 'yes' ? 'er' : 'hosp';
       if (/urgent|walk.?in|immediate care|express care|minute ?clinic|citymd|patient first|medexpress|carenow|concentra|gohealth|afc /i.test(nm) || t.healthcare === 'urgent_care') return 'uc';
       if (spc && !/general|family|primary|internal/.test(spc)) return 'sp';
       return 'pcp';
@@ -527,7 +538,7 @@
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const toPlace = (t, y, x, o) => {
       if (y == null || !t.name) return null;
-      return { name: t.name, k: classify(t), spc: t['healthcare:speciality'] || '', lat: +y, lon: +x, mi: hav(o.lat, o.lon, +y, +x), street: [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' '), city: t['addr:city'] || '', ph: t.phone || t['contact:phone'] || '' };
+      return { name: t.name, k: classify(t), noer: t.emergency === 'no', spc: t['healthcare:speciality'] || '', lat: +y, lon: +x, mi: hav(o.lat, o.lon, +y, +x), street: [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' '), city: t['addr:city'] || '', ph: t.phone || t['contact:phone'] || '' };
     };
     // Nominatim: fast; hospitals, clinics and doctors; one request per second per its usage policy
     async function nomPlaces(o) {
@@ -566,12 +577,12 @@
       const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
     // Confirmed ERs first, then hospitals whose ER isn't confirmed; hospitals for specific groups after general ones.
-    const bestRank = (p) => (p.k === 'hosp' ? 1 : 0) + (NICHE.test(p.name) ? 2 : 0);
+    const bestRank = (p) => (p.k === 'hosp' ? (p.noer ? 4 : 1) : 0) + (NICHE.test(p.name) ? 2 : 0);
     function renderLive() {
       const c = st.sel && CM[st.sel];
       const rec = careFor(c, F);
       const spk = c && c.spk ? new RegExp(c.spk, 'i') : null;
-      const isRec = (p) => p.k === rec || (rec === 'er' && p.k === 'hosp');
+      const isRec = (p) => p.k === rec || (rec === 'er' && p.k === 'hosp' && !p.noer);
       const isSpec = (p) => p.k === 'sp' && spk && spk.test(p.spc + ' ' + p.name);
       const byBest = (a, b) => (bestRank(a) - bestRank(b)) || (a.mi - b.mi);
       let groups;
@@ -593,7 +604,7 @@
       $('#cres').innerHTML = `<div class="note">${shown.length} places near ${esc(st.origin.label)}, from OpenStreetMap, which can be incomplete.${est ? ' ' + est + '.' : ''} <a href="${gm((st.ft === 'sp' ? spq : TY[st.ft === 'all' ? rec : st.ft].q) + ' near ' + st.origin.lat + ',' + st.origin.lon)}" target="_blank" rel="noopener">More on Google Maps</a> · <button type="button" class="lnk" id="reset">Clear results</button></div>
         <div class="live"><div class="ll" id="ll">${shown.length ? groups.map(([t, sub, arr]) => `<h3 class="grp">${t}<small>${sub}</small></h3>` + arr.map((p) => {
           const i = idx++;
-          const lab = p.k === 'sp' && p.spc ? p.spc.split(';')[0].replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase()) : '';
+          const lab = p.noer ? 'Hospital, no ER' : p.k === 'sp' && p.spc ? p.spc.split(';')[0].replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase()) : '';
           const addr = [p.street, p.city].filter(Boolean).join(', ');
           return `<div class="pl card" data-i="${i}"><div class="nm">${esc(p.name)}</div><div class="ds">${p.mi.toFixed(1)} mi</div>
             <div class="ty">${pill(p.k, lab)}</div>
@@ -650,7 +661,7 @@
         [...all, ...arr].forEach((p) => {
           const key = p.name.toLowerCase() + '|' + Math.round(p.lat * 300) + '|' + Math.round(p.lon * 300);
           const prev = seen.get(key);
-          seen.set(key, prev ? { ...prev, k: prev.k === 'hosp' && p.k === 'er' ? 'er' : prev.k, ph: prev.ph || p.ph, street: prev.street || p.street, city: prev.city || p.city, spc: prev.spc || p.spc } : p);
+          seen.set(key, prev ? { ...prev, k: prev.k === 'hosp' && p.k === 'er' ? 'er' : prev.k, noer: prev.noer || p.noer, ph: prev.ph || p.ph, street: prev.street || p.street, city: prev.city || p.city, spc: prev.spc || p.spc } : p);
         });
         all = [...seen.values()].sort((a, b) => a.mi - b.mi);
         st.places = all; st.origin = o; st.note = ''; renderLive();
