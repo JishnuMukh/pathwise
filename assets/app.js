@@ -304,7 +304,7 @@
         ...SY.filter((s) => hit(s.n + ' ' + s.kw)).map((s) => ({ k: 's', id: s.id, n: s.n, t: st.sym.has(s.id) ? 'Added' : 'Symptom' })),
         ...CO.filter((c) => hit(c.n)).map((c) => ({ k: 'c', id: c.id, n: c.n, t: 'Condition' })),
       ].slice(0, 9);
-      sug.innerHTML = sugL.length ? sugL.map((x, i) => `<button type="button" role="option" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`;
+      sug.innerHTML = sugL.length ? sugL.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`;
       sug.hidden = false;
     });
     const choose = (x) => {

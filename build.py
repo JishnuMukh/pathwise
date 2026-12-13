@@ -54,7 +54,7 @@ def layout(page, title, desc, main, preload=""):
 <nav class="nav" aria-label="Main">
 <a class="logo" href="index.html" aria-label="Pathwise home">{LOGO}</a>
 <div class="nl">{links}</div>
-<a class="sos" href="tel:911">Emergency? Call 911</a>
+<a class="sos" href="tel:911"><span class="wide">Emergency? </span>Call 911</a>
 </nav>
 <nav class="tabs" aria-label="Sections">{links}</nav>
 </header>
@@ -128,7 +128,7 @@ CHECK = f"""
 
 <section class="wrap" aria-label="Symptom checker">
 <div class="tool card">
-<ol class="steps" id="steps" aria-label="Progress"><li data-s="1"><i>1</i>Choose where it hurts</li><li data-s="2"><i>2</i>Add your symptoms</li><li data-s="3"><i>3</i>See causes, costs and care</li></ol>
+<ol class="steps" id="steps"><li data-s="1"><i>1</i>Choose where it hurts</li><li data-s="2"><i>2</i>Add your symptoms</li><li data-s="3"><i>3</i>See causes, costs and care</li></ol>
 <div class="fig"><div class="figin">
 <div class="figc">
 <div class="seg" role="group" aria-label="Body"><button type="button" data-sex="male" aria-pressed="true">Male</button><button type="button" data-sex="female" aria-pressed="false">Female</button></div>
@@ -139,7 +139,7 @@ CHECK = f"""
 </div></div>
 <div class="pan">
 <div>
-<div class="field icon">{SEARCH_ICON}<input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug" aria-autocomplete="list"><div id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
+<div class="field icon">{SEARCH_ICON}<input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug"><div id="sug" hidden></div></div>
 <div class="ex" id="ex"><span>Try an example:</span></div>
 </div>
 <div id="minew" hidden><div class="rh"><span class="lbl">Your symptoms</span><button type="button" class="lnk" id="clr">Clear all</button></div><div class="chips mine" id="mine"></div></div>
@@ -187,12 +187,12 @@ COSTS = f"""
 <div><span class="lbl" id="covl">Coverage</span><div class="seg" role="group" aria-labelledby="covl" id="cov"><button type="button" data-v="cash">Uninsured / cash</button><button type="button" data-v="ins">Insured</button></div></div>
 </div>
 <div class="ins" id="insf" hidden>
-<label for="cp_pcp">Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
-<label for="cp_uc">Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
-<label for="cp_er">ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
-<label for="ded">Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
-<label for="coi">Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
-<label for="oop">Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
+<label>Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
+<label>Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
+<label>ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
+<label>Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
+<label>Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
+<label>Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
 </div>
 <div class="cw">
 <div><div class="items card" id="items"></div><div class="cmp card" id="cmp"></div>

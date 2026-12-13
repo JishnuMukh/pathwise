@@ -18,7 +18,7 @@
 <nav class="nav" aria-label="Main">
 <a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a>
 <div class="nl"><a href="check.html">Symptom check</a><a href="costs.html" aria-current="page">Costs</a><a href="care.html">Find care</a></div>
-<a class="sos" href="tel:911">Emergency? Call 911</a>
+<a class="sos" href="tel:911"><span class="wide">Emergency? </span>Call 911</a>
 </nav>
 <nav class="tabs" aria-label="Sections"><a href="check.html">Symptom check</a><a href="costs.html" aria-current="page">Costs</a><a href="care.html">Find care</a></nav>
 </header>
@@ -35,12 +35,12 @@
 <div><span class="lbl" id="covl">Coverage</span><div class="seg" role="group" aria-labelledby="covl" id="cov"><button type="button" data-v="cash">Uninsured / cash</button><button type="button" data-v="ins">Insured</button></div></div>
 </div>
 <div class="ins" id="insf" hidden>
-<label for="cp_pcp">Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
-<label for="cp_uc">Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
-<label for="cp_er">ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
-<label for="ded">Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
-<label for="coi">Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
-<label for="oop">Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
+<label>Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
+<label>Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
+<label>ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
+<label>Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
+<label>Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
+<label>Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
 </div>
 <div class="cw">
 <div><div class="items card" id="items"></div><div class="cmp card" id="cmp"></div>

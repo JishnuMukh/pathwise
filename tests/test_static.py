@@ -71,7 +71,7 @@ def test_form_fields_have_labels(parsed):
     src = (ROOT / name).read_text()
     for tg, a in t.tags:
         if tg in ("input", "select") and a.get("type") != "hidden":
-            ok = a.get("aria-label") or (a.get("id") and re.search(rf'<label[^>]*for="{a["id"]}"', src))
+            ok = a.get("aria-label") or (a.get("id") and re.search(rf'<label[^>]*for="{a["id"]}"|<label>[^<]*<{tg}[^>]*id="{a["id"]}"', src))
             assert ok, f"{name}: {tg}#{a.get('id')} has no label"
 
 

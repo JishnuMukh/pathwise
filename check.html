@@ -18,7 +18,7 @@
 <nav class="nav" aria-label="Main">
 <a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a>
 <div class="nl"><a href="check.html" aria-current="page">Symptom check</a><a href="costs.html">Costs</a><a href="care.html">Find care</a></div>
-<a class="sos" href="tel:911">Emergency? Call 911</a>
+<a class="sos" href="tel:911"><span class="wide">Emergency? </span>Call 911</a>
 </nav>
 <nav class="tabs" aria-label="Sections"><a href="check.html" aria-current="page">Symptom check</a><a href="costs.html">Costs</a><a href="care.html">Find care</a></nav>
 </header>
@@ -30,7 +30,7 @@
 
 <section class="wrap" aria-label="Symptom checker">
 <div class="tool card">
-<ol class="steps" id="steps" aria-label="Progress"><li data-s="1"><i>1</i>Choose where it hurts</li><li data-s="2"><i>2</i>Add your symptoms</li><li data-s="3"><i>3</i>See causes, costs and care</li></ol>
+<ol class="steps" id="steps"><li data-s="1"><i>1</i>Choose where it hurts</li><li data-s="2"><i>2</i>Add your symptoms</li><li data-s="3"><i>3</i>See causes, costs and care</li></ol>
 <div class="fig"><div class="figin">
 <div class="figc">
 <div class="seg" role="group" aria-label="Body"><button type="button" data-sex="male" aria-pressed="true">Male</button><button type="button" data-sex="female" aria-pressed="false">Female</button></div>
@@ -41,7 +41,7 @@
 </div></div>
 <div class="pan">
 <div>
-<div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug" aria-autocomplete="list"><div id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
+<div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug"><div id="sug" hidden></div></div>
 <div class="ex" id="ex"><span>Try an example:</span></div>
 </div>
 <div id="minew" hidden><div class="rh"><span class="lbl">Your symptoms</span><button type="button" class="lnk" id="clr">Clear all</button></div><div class="chips mine" id="mine"></div></div>

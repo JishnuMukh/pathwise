@@ -342,3 +342,5 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
 .pick b { color: var(--ink); }
 #reset { padding: 0; }
 .note b, .tc b { color: var(--ink); }
+@media (max-width: 480px) { .sos .wide { display: none; } }
+.srcbtn { white-space: normal; text-align: center; padding-block: 10px; max-width: 100%; }
