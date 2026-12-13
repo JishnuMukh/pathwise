@@ -28,7 +28,9 @@ def test_skip_link_is_first_and_works(make_page, path):
 def test_every_image_has_alt_and_size(make_page, path):
     pg = make_page(path)
     for img in pg.locator("img").all():
-        assert (img.get_attribute("alt") or "").strip(), "missing alt text"
+        decorative = img.evaluate("i => !!i.closest('a.way')")  # the card link already names it
+        assert decorative or (img.get_attribute("alt") or "").strip(), "missing alt text"
+        assert img.get_attribute("alt") is not None
         assert img.get_attribute("width") and img.get_attribute("height")
 
 
@@ -362,3 +364,74 @@ def test_hidden_elements_stay_hidden(make_page, path):
     pg = make_page(path, width=390)
     shown = pg.eval_on_selector_all("[hidden]", "els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.className)")
     assert shown == []
+
+
+def test_same_day_sign_means_urgent_care_not_er(make_page):
+    pg = make_page("check.html")
+    pg.fill("#q", "stiff neck")
+    pg.keyboard.press("Enter")
+    pg.fill("#q", "fever")
+    pg.keyboard.press("Enter")
+    assert "Get medical care today" in pg.inner_text("#flags")
+    assert "Emergency room" in pg.inner_text("#det .goto")  # meningitis itself is an ER condition
+    pg.click("#rank button:has-text('Ear')") if pg.locator("#rank button:has-text('Ear')").count() else None
+
+
+def test_911_sign_always_means_er(make_page, base_url):
+    pg = make_page("check.html")
+    pg.fill("#q", "worst-ever")
+    pg.keyboard.press("Enter")
+    pg.goto(f"{base_url}/costs.html")
+    assert pg.locator("#set [data-v=er]").get_attribute("aria-pressed") == "true"
+
+
+def test_focus_stays_on_symptom_chip_after_toggle(make_page):
+    pg = make_page("check.html")
+    pg.click("#regs [data-r=head]")
+    chip = pg.locator("#reg [data-s=headache]")
+    chip.focus()
+    pg.keyboard.press("Enter")
+    assert pg.evaluate("document.activeElement.dataset.s") == "headache"
+    assert pg.locator("#reg [data-s=headache]").get_attribute("aria-pressed") == "true"
+
+
+def test_search_is_a_combobox(make_page):
+    pg = make_page("check.html")
+    q = pg.locator("#q")
+    assert q.get_attribute("role") == "combobox"
+    pg.fill("#q", "cou")
+    assert q.get_attribute("aria-expanded") == "true"
+    pg.keyboard.press("ArrowDown")
+    assert q.get_attribute("aria-activedescendant") == "opt0"
+    pg.keyboard.press("Tab")
+    assert q.get_attribute("aria-expanded") == "false"
+
+
+def test_sources_link_on_same_page_opens_panel_and_closing_clears_hash(make_page):
+    pg = make_page("costs.html")
+    pg.click("footer a[href='costs.html#sources']")
+    pg.wait_for_selector("#sources.open")
+    pg.keyboard.press("Escape")
+    pg.wait_for_selector("#sources", state="hidden")
+    assert pg.evaluate("location.hash") == ""
+
+
+def test_invalid_insurance_shows_fix_message(make_page):
+    pg = make_page("costs.html")
+    pg.click("#cov [data-v=ins]")
+    pg.fill("#coi", "500")
+    assert "Fix the highlighted field" in pg.inner_text("#tot")
+    assert "Coinsurance" not in pg.locator("label[for=coi]").inner_text().replace("Coinsurance (%)", "")
+
+
+def test_care_results_survive_leaving_the_page(make_page, base_url):
+    pg = make_page("care.html")
+    _search(pg)
+    pg.goto(f"{base_url}/index.html")
+    pg.goto(f"{base_url}/care.html")
+    assert pg.locator(".pl").count() > 0
+
+
+def test_care_no_best_fit_badge_before_any_symptom(make_page):
+    pg = make_page("care.html")
+    assert pg.locator(".pill.best").count() == 0

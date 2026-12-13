@@ -6,11 +6,17 @@
 <title>Find care nearby | Pathwise</title>
 <meta name="description" content="Find hospitals, urgent care, primary care and specialists near you, best fit first, with a map and directions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141413'/%3E%3Cpath d='M9 23c0-6 14-4 14-11' fill='none' stroke='%23f5f2ed' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.2' fill='%238fa1ff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f5f2ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Find care nearby | Pathwise">
+<meta property="og:description" content="Find hospitals, urgent care, primary care and specialists near you, best fit first, with a map and directions.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-1753685724402-e0fe9a7908ec?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=75">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=21fc413d">
+<link rel="stylesheet" href="assets/styles.css?v=d5ece9d5">
 </head>
 <body data-page="care">
 <a class="skip" href="#main">Skip to content</a>
@@ -23,7 +29,7 @@
 </header>
 <nav class="tabs" aria-label="Sections"><a href="check.html">Symptom check</a><a href="costs.html">Costs</a><a href="care.html" aria-current="page">Find care</a></nav>
 <main id="main">
-<section class="wrap ph">
+<section class="wrap ph tool-ph">
 <div><h1>Find care <em>nearby</em></h1><p class="lead" id="fsub">Hospitals, urgent care and doctors near you, best fit first.</p>
 <form class="fc" id="ff" novalidate style="margin-top:22px">
 <div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="zip" type="text" placeholder="City or ZIP code" aria-label="City or ZIP code" autocomplete="postal-code" aria-describedby="ziperr"></div>
@@ -36,7 +42,7 @@
 </section>
 
 <section class="wrap" aria-label="Places to get care">
-<div class="seg" role="group" aria-label="Type of care" id="ft"><button type="button" data-v="all">All</button><button type="button" data-v="er">Emergency</button><button type="button" data-v="uc">Urgent care</button><button type="button" data-v="pcp">Primary care</button><button type="button" data-v="sp" id="ftsp">Specialists</button></div>
+<div class="seg" role="group" aria-label="Type of care" id="ft"><button type="button" data-v="all">All</button><button type="button" data-v="er">Emergency room</button><button type="button" data-v="uc">Urgent care</button><button type="button" data-v="pcp">Primary care</button><button type="button" data-v="sp" id="ftsp">Specialists</button></div>
 <div id="cres"></div>
 </section>
 </main>
@@ -56,6 +62,6 @@
 </footer>
 <script src="assets/data.js?v=02d6fd64"></script>
 
-<script src="assets/app.js?v=10666d43"></script>
+<script src="assets/app.js?v=be967c22"></script>
 </body>
 </html>

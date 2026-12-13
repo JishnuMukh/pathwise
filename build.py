@@ -48,6 +48,12 @@ def layout(page, title, desc, main, preload=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141413'/%3E%3Cpath d='M9 23c0-6 14-4 14-11' fill='none' stroke='%23f5f2ed' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.2' fill='%238fa1ff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f5f2ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-{P['hero']}?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=75">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -103,9 +109,9 @@ HOME = f"""
 <section class="wrap band" style="padding-top:0">
 <h2>Everything you need <em>before</em> you go</h2>
 <div class="ways">
-<a class="way big card" href="check.html">{img(P['unwell'], 'A man sits on the edge of his bed holding his head, feeling unwell', 1600, 1067, sizes='(max-width: 860px) 100vw, 58vw')}<div class="txt"><h3>Symptom <em>check</em></h3><p>Tap the body or search, add what you're feeling, and see the most likely causes with clear warning signs and where to go.</p><span class="go">Start a symptom check</span></div></a>
-<a class="way sm card" href="costs.html">{img(P['couple'], 'An older couple on a sofa reading through paperwork together', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw')}<div class="txt"><h3>What it <em>costs</em></h3><p>Itemized self-pay ranges from published sources, or your share with insurance.</p><span class="go">See costs</span></div></a>
-<a class="way sm card" href="care.html">{img(P['consult'], 'A doctor talks with a patient across a desk in a clinic office', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw')}<div class="txt"><h3>Care <em>nearby</em></h3><p>Hospitals, urgent care and doctors near you, best fit first, with directions.</p><span class="go">Find care</span></div></a>
+<a class="way big card" href="check.html">{img(P['unwell'], '', 1600, 1067, sizes='(max-width: 860px) 100vw, 58vw')}<div class="txt"><h3>Symptom <em>check</em></h3><p>Tap the body or search, add what you're feeling, and see the most likely causes with clear warning signs and where to go.</p><span class="go">Start a symptom check</span></div></a>
+<a class="way sm card" href="costs.html">{img(P['couple'], '', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw')}<div class="txt"><h3>What it <em>costs</em></h3><p>Itemized self-pay ranges from published sources, or your share with insurance.</p><span class="go">See costs</span></div></a>
+<a class="way sm card" href="care.html">{img(P['consult'], '', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw')}<div class="txt"><h3>Care <em>nearby</em></h3><p>Hospitals, urgent care and doctors near you, best fit first, with directions.</p><span class="go">Find care</span></div></a>
 </div>
 </section>
 
@@ -127,7 +133,7 @@ HOME = f"""
 """
 
 CHECK = f"""
-<section class="wrap ph">
+<section class="wrap ph tool-ph">
 <div><h1>Symptom <em>check</em></h1><p class="lead">Tap where it hurts or search, add what you're feeling, and get likely causes with where to go.</p></div>
 {img(P['phone'], 'A woman on a sofa looks down at her phone', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw', eager=True, pos='50% 30%')}
 </section>
@@ -145,7 +151,7 @@ CHECK = f"""
 </div></div>
 <div class="pan">
 <div>
-<div class="field icon">{SEARCH_ICON}<input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug"><div id="sug" hidden></div></div>
+<div class="field icon">{SEARCH_ICON}<input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><div id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
 <div class="ex" id="ex"><span>Try an example:</span></div>
 </div>
 <div id="minew" hidden><div class="rh"><span class="lbl">Your symptoms</span><button type="button" class="lnk" id="clr">Clear all</button></div><div class="chips mine" id="mine"></div></div>
@@ -169,7 +175,7 @@ CHECK = f"""
 <div class="hd"><h2>Where to <em>go</em></h2><p>How the three main kinds of care compare. Your best fit is highlighted.</p></div>
 <div class="guide card" style="padding:8px 8px 16px"><table id="guide">
 <caption>Visit fees are typical US self-pay ranges before tests; see the price sources on the Costs page. Insured averages are for employer plans (KFF 2026).</caption>
-<thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" data-c="pcp">Primary care</th><th scope="col" data-c="uc">Urgent care</th><th scope="col" data-c="er">Emergency room</th></tr></thead>
+<thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" data-c="pcp">Primary care<span class="tag">Best fit for you</span></th><th scope="col" data-c="uc">Urgent care<span class="tag">Best fit for you</span></th><th scope="col" data-c="er">Emergency room<span class="tag">Best fit for you</span></th></tr></thead>
 <tbody>
 <tr><th scope="row">Go here for</th><td data-c="pcp">Ongoing or mild problems, check-ups, prescriptions and referrals</td><td data-c="uc">Same-day issues: infections, sprains, cuts, fevers, rashes</td><td data-c="er">Warning signs, chest pain, trouble breathing, severe pain or injury</td></tr>
 <tr><th scope="row">Appointment</th><td data-c="pcp">Usually needed</td><td data-c="uc">Walk in</td><td data-c="er">Walk in or arrive by ambulance</td></tr>
@@ -181,7 +187,7 @@ CHECK = f"""
 """
 
 COSTS = f"""
-<section class="wrap ph">
+<section class="wrap ph tool-ph">
 <div><h1>What care <em>costs</em></h1><p class="lead">Itemized self-pay ranges from published sources, or your share with insurance.</p></div>
 {img(P['letter'], 'A man reads a letter at his kitchen table with a cup of coffee', 1600, 1067, sizes='(max-width: 860px) 100vw, 40vw', eager=True, pos='50% 40%')}
 </section>
@@ -193,17 +199,17 @@ COSTS = f"""
 <div><span class="lbl" id="covl">Coverage</span><div class="seg" role="group" aria-labelledby="covl" id="cov"><button type="button" data-v="cash">Uninsured / cash</button><button type="button" data-v="ins">Insured</button></div></div>
 </div>
 <div class="ins" id="insf" hidden>
-<label>Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
-<label>Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
-<label>ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
-<label>Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
-<label>Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
-<label>Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
+<div><label for="cp_pcp">Primary care copay ($)</label><input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp" aria-live="polite"></span></div>
+<div><label for="cp_uc">Urgent care copay ($)</label><input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc" aria-live="polite"></span></div>
+<div><label for="cp_er">ER copay ($, 0 if none)</label><input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er" aria-live="polite"></span></div>
+<div><label for="ded">Deductible left ($)</label><input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded" aria-live="polite"></span></div>
+<div><label for="coi">Coinsurance (%)</label><input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi" aria-live="polite"></span></div>
+<div><label for="oop">Out-of-pocket max left ($)</label><input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop" aria-live="polite"></span></div>
 </div>
 <div class="cw">
 <div><div class="items card" id="items"></div><div class="cmp card" id="cmp"></div>
 <button type="button" class="btn srcbtn" data-open="sources">How these estimates work and sources</button></div>
-<div class="tot" id="tot" aria-live="polite"></div>
+<div class="tot" id="tot"></div><p class="vh" id="totlive" aria-live="polite"></p>
 </div>
 </section>
 
@@ -221,7 +227,7 @@ COSTS = f"""
 """
 
 CARE = f"""
-<section class="wrap ph">
+<section class="wrap ph tool-ph">
 <div><h1>Find care <em>nearby</em></h1><p class="lead" id="fsub">Hospitals, urgent care and doctors near you, best fit first.</p>
 <form class="fc" id="ff" novalidate style="margin-top:22px">
 <div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="zip" type="text" placeholder="City or ZIP code" aria-label="City or ZIP code" autocomplete="postal-code" aria-describedby="ziperr"></div>
@@ -234,7 +240,7 @@ CARE = f"""
 </section>
 
 <section class="wrap" aria-label="Places to get care">
-<div class="seg" role="group" aria-label="Type of care" id="ft"><button type="button" data-v="all">All</button><button type="button" data-v="er">Emergency</button><button type="button" data-v="uc">Urgent care</button><button type="button" data-v="pcp">Primary care</button><button type="button" data-v="sp" id="ftsp">Specialists</button></div>
+<div class="seg" role="group" aria-label="Type of care" id="ft"><button type="button" data-v="all">All</button><button type="button" data-v="er">Emergency room</button><button type="button" data-v="uc">Urgent care</button><button type="button" data-v="pcp">Primary care</button><button type="button" data-v="sp" id="ftsp">Specialists</button></div>
 <div id="cres"></div>
 </section>
 """

@@ -6,11 +6,17 @@
 <title>Symptom check | Pathwise</title>
 <meta name="description" content="Tap where it hurts or search your symptoms to see likely causes in plain English, warning signs and where to go.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141413'/%3E%3Cpath d='M9 23c0-6 14-4 14-11' fill='none' stroke='%23f5f2ed' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.2' fill='%238fa1ff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f5f2ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Symptom check | Pathwise">
+<meta property="og:description" content="Tap where it hurts or search your symptoms to see likely causes in plain English, warning signs and where to go.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-1753685724402-e0fe9a7908ec?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=75">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=21fc413d">
+<link rel="stylesheet" href="assets/styles.css?v=d5ece9d5">
 </head>
 <body data-page="check">
 <a class="skip" href="#main">Skip to content</a>
@@ -23,7 +29,7 @@
 </header>
 <nav class="tabs" aria-label="Sections"><a href="check.html" aria-current="page">Symptom check</a><a href="costs.html">Costs</a><a href="care.html">Find care</a></nav>
 <main id="main">
-<section class="wrap ph">
+<section class="wrap ph tool-ph">
 <div><h1>Symptom <em>check</em></h1><p class="lead">Tap where it hurts or search, add what you're feeling, and get likely causes with where to go.</p></div>
 <img src="https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1400" srcset="https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=640 640w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=960 960w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1400 1400w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1920 1920w" sizes="(max-width: 860px) 100vw, 40vw" width="1600" height="1067" alt="A woman on a sofa looks down at her phone" fetchpriority="high" decoding="async" style="object-position:50% 30%">
 </section>
@@ -41,7 +47,7 @@
 </div></div>
 <div class="pan">
 <div>
-<div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug"><div id="sug" hidden></div></div>
+<div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><div id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
 <div class="ex" id="ex"><span>Try an example:</span></div>
 </div>
 <div id="minew" hidden><div class="rh"><span class="lbl">Your symptoms</span><button type="button" class="lnk" id="clr">Clear all</button></div><div class="chips mine" id="mine"></div></div>
@@ -65,7 +71,7 @@
 <div class="hd"><h2>Where to <em>go</em></h2><p>How the three main kinds of care compare. Your best fit is highlighted.</p></div>
 <div class="guide card" style="padding:8px 8px 16px"><table id="guide">
 <caption>Visit fees are typical US self-pay ranges before tests; see the price sources on the Costs page. Insured averages are for employer plans (KFF 2026).</caption>
-<thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" data-c="pcp">Primary care</th><th scope="col" data-c="uc">Urgent care</th><th scope="col" data-c="er">Emergency room</th></tr></thead>
+<thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" data-c="pcp">Primary care<span class="tag">Best fit for you</span></th><th scope="col" data-c="uc">Urgent care<span class="tag">Best fit for you</span></th><th scope="col" data-c="er">Emergency room<span class="tag">Best fit for you</span></th></tr></thead>
 <tbody>
 <tr><th scope="row">Go here for</th><td data-c="pcp">Ongoing or mild problems, check-ups, prescriptions and referrals</td><td data-c="uc">Same-day issues: infections, sprains, cuts, fevers, rashes</td><td data-c="er">Warning signs, chest pain, trouble breathing, severe pain or injury</td></tr>
 <tr><th scope="row">Appointment</th><td data-c="pcp">Usually needed</td><td data-c="uc">Walk in</td><td data-c="er">Walk in or arrive by ambulance</td></tr>
@@ -91,6 +97,6 @@
 </footer>
 <script src="assets/data.js?v=02d6fd64"></script>
 <script src="assets/body.js?v=35f4b299"></script>
-<script src="assets/app.js?v=10666d43"></script>
+<script src="assets/app.js?v=be967c22"></script>
 </body>
 </html>

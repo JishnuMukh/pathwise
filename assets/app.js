@@ -67,12 +67,22 @@
     if (has(['fever', 'stiffneck'])) f.push({ lv: 'today', m: 'Fever with a stiff neck can be meningitis. Get seen right away.' });
     if (U.has('headinjury') && (U.has('vomiting') || U.has('confusion'))) f.push({ lv: 'call', m: 'Vomiting or confusion after a head injury needs an emergency room.' });
     if (U.has('legswelling') && (U.has('sob') || U.has('painbreath'))) f.push({ lv: 'call', m: 'A swollen leg with breathing trouble can mean a clot has reached the lungs.' });
-    if (U.has('abpain') && st.sev === 'severe') f.push({ lv: 'today', m: 'Severe belly pain is worth same-day emergency care.' });
+    if (U.has('abpain') && st.sev === 'severe') f.push({ lv: 'today', m: 'Severe belly pain should be checked today, at urgent care or an ER.' });
     if (U.has('flankpain') && U.has('fever')) f.push({ lv: 'today', m: 'Side pain with fever can be a kidney infection or infected stone. Get seen today.' });
     if (U.has('jointred') && U.has('fever')) f.push({ lv: 'today', m: 'A hot, swollen joint with fever needs same-day care to rule out infection.' });
     return f;
   }
-  const careFor = (c, flags) => { if (flags.length) return 'er'; if (!c) return 'pcp'; let k = c.care; if (st.sev === 'severe') k = up[k]; return k; };
+  // "Call 911" warning signs always mean the ER. Same-day signs mean at least urgent care.
+  const careFor = (c, flags) => {
+    if (flags.some((f) => f.lv === 'call')) return 'er';
+    let k = c ? c.care : 'pcp';
+    if (flags.length && k === 'pcp') k = 'uc';
+    if (st.sev === 'severe') k = up[k];
+    return k;
+  };
+  const known = () => st.sym.size > 0 || !!st.sel;
+  // Condition names keep their capitals (COVID-19, GERD); only the first letter is lowered mid-sentence.
+  const lc = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
   let R = rankAll();
   let F = getFlags();
   if (!(st.pinned && st.sel)) st.sel = R[0] ? R[0].c.id : null;
@@ -188,7 +198,9 @@
       paintBody();
     };
     const hover = (r) => { $$('#body g[data-r]').forEach((g) => g.classList.toggle('hov', g.dataset.r === r)); $$('#regs button').forEach((b) => b.classList.toggle('hov', b.dataset.r === r)); };
-    const pickRegion = (r) => {
+    const pickRegion = (r) => keepFocusR(() => pickRegionNow(r));
+    let keepFocusR = (fn) => fn();
+    const pickRegionNow = (r) => {
       st.region = r;
       const need = r === 'back' ? 'back' : (r === 'chest' || r === 'abdomen') ? 'front' : null;
       if (need && need !== st.view) { st.view = need; drawBody(); } else paintBody();
@@ -268,7 +280,7 @@
       const ss = SY.filter((s) => s.r.includes(r));
       $('#reg').innerHTML = `<div class="rh"><h3>${esc(REG[r])}</h3><button type="button" class="lnk" data-pr="">Change area</button></div>
         <span class="lbl" style="margin-top:14px">Symptoms here <span style="font-weight:400">· a red dot marks a warning sign</span></span>
-        <div class="chips">${ss.map((s) => `<button type="button" class="chip${s.lv ? ' rf' : ''}" data-s="${s.id}" aria-pressed="${st.sym.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
+        <div class="chips">${ss.map((s) => `<button type="button" class="chip${s.lv ? ' rf' : ''}" data-s="${s.id}" aria-pressed="${st.sym.has(s.id)}">${esc(s.n)}${s.lv ? '<span class="vh"> (warning sign)</span>' : ''}</button>`).join('')}</div>
         <span class="lbl" style="margin-top:20px">Common issues here</span>
         <div class="conds">${cs.map((c) => `<button type="button" data-c="${c.id}" class="${st.sel === c.id ? 'sel' : ''}">${esc(c.n)}<small>${esc(SET[c.care])}${c.chr ? ' · ongoing' : ''}</small></button>`).join('')}</div>`;
     };
@@ -307,7 +319,7 @@
     q.addEventListener('input', () => {
       const v = norm(q.value).trim();
       sugI = -1;
-      if (!v) { sug.hidden = true; return; }
+      if (!v) { closeSug(); return; }
       const words = v.split(/\s+/);
       const hit = (t) => words.every((w) => norm(t).split(/\s+/).some((x) => x.startsWith(w)));
       sugL = [
@@ -315,23 +327,28 @@
         ...SY.filter((s) => hit(s.n + ' ' + s.kw)).map((s) => ({ k: 's', id: s.id, n: s.n, t: st.sym.has(s.id) ? 'Added' : 'Symptom' })),
         ...CO.filter((c) => hit(c.n)).map((c) => ({ k: 'c', id: c.id, n: c.n, t: 'Condition' })),
       ].slice(0, 9);
-      sug.innerHTML = sugL.length ? sugL.map((x, i) => `<button type="button" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`;
+      sug.innerHTML = sugL.length ? sugL.map((x, i) => `<button type="button" role="option" id="opt${i}" aria-selected="false" tabindex="-1" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`;
       sug.hidden = false;
+      q.setAttribute('aria-expanded', 'true');
+      q.removeAttribute('aria-activedescendant');
     });
+    function closeSug() { sug.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
     const choose = (x) => {
       if (x.k === 'r') pickRegion(x.id);
       if (x.k === 's') { st.sym.add(x.id); st.pinned = false; st.setTouched = false; if (!SYM[x.id].r.includes(st.region)) pickRegion(SYM[x.id].r[0]); update(); }
       if (x.k === 'c') { const cd = CM[x.id]; cd.s.slice(0, 2).forEach((s) => st.sym.add(s)); st.sel = cd.id; st.pinned = true; st.setTouched = false; pickRegion(cd.r[0]); update(); }
-      q.value = ''; sug.hidden = true;
+      q.value = ''; closeSug();
     };
+    sug.addEventListener('mousedown', (e) => e.preventDefault());
+    q.addEventListener('blur', closeSug);
     sug.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) choose(sugL[+b.dataset.i]); });
     q.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { sug.hidden = true; return; }
+      if (e.key === 'Escape' || e.key === 'Tab') { closeSug(); if (e.key === 'Escape') return; }
       if (sug.hidden || !sugL.length) return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sugL.length) % sugL.length; sug.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === sugI)); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugI = (sugI + (e.key === 'ArrowDown' ? 1 : -1) + sugL.length) % sugL.length; sug.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === sugI); b.setAttribute('aria-selected', String(i === sugI)); }); q.setAttribute('aria-activedescendant', 'opt' + sugI); }
       if (e.key === 'Enter') { e.preventDefault(); choose(sugL[Math.max(sugI, 0)]); }
     });
-    document.addEventListener('click', (e) => { if (!e.target.closest('.field')) sug.hidden = true; });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.field')) closeSug(); });
 
     /* results */
     const ICW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
@@ -354,7 +371,7 @@
         return `<button type="button" data-c="${x.c.id}" class="${st.sel === x.c.id ? 'sel' : ''}" aria-pressed="${st.sel === x.c.id}">
           <span class="n">${i + 1}</span><span class="t">${esc(x.c.n)}</span><span class="m ${er ? 'e' : k}">${er && !x.urg ? 'Emergency · ' : ''}${t}</span>
           <span class="bar"><i style="width:${Math.round((x.picked ? 0.5 : x.sc) * 100)}%"></i></span>
-          <span class="w">Matches ${x.hit.map((s) => SYM[s].n.toLowerCase()).join(', ')}</span></button>`;
+          <span class="w">Matches ${x.hit.map((s) => lc(SYM[s].n)).join(', ')}</span></button>`;
       }).join('');
     };
     const renderDet = () => {
@@ -366,8 +383,8 @@
         <div class="why">${c.s.map((s) => `<span class="${st.sym.has(s) ? 'y' : ''}">${st.sym.has(s) ? '✓ ' : ''}${esc(SYM[s].n)}</span>`).join('')}</div>
         <div class="goto ${k === 'er' ? 'er' : ''}"><span class="mut">Where to go</span><b>${SET[k]}</b><span class="mut">${k !== c.care ? 'Upgraded because of ' + (F.length ? 'warning signs' : 'severity') : ''}</span></div>
         <div class="dl"><div><h4>What to expect</h4><p>${esc(c.ex)}</p></div><div><h4>What you can do now</h4><p>${esc(c.now)}</p></div></div>
-        ${x.miss.length && !x.picked ? `<p class="mut also">Also common with this: ${x.miss.map((s) => SYM[s].n.toLowerCase()).join(', ')}.</p>` : ''}
-        <div class="next"><a class="btn pri" href="care.html">Find ${esc(SET[k].toLowerCase())} nearby</a><a class="btn" href="costs.html">See what it could cost</a></div>`;
+        ${x.miss.length && !x.picked ? `<p class="mut also">Also common with this: ${x.miss.map((s) => lc(SYM[s].n)).join(', ')}.</p>` : ''}
+        <div class="next"><a class="btn pri" href="care.html">Find ${esc(lc(SET[k]))} nearby</a><a class="btn" href="costs.html">See what it could cost</a></div>`;
     };
     const renderGuide = () => {
       const c = st.sel && CM[st.sel];
@@ -378,10 +395,22 @@
       const b = e.target.closest('[data-c]');
       if (!b) return;
       st.sel = b.dataset.c; st.pinned = true; st.setTouched = false; st.set = careFor(CM[st.sel], F); save();
-      renderRank(); renderDet(); renderReg(); renderGuide();
+      keepFocus(() => { renderRank(); renderDet(); renderReg(); renderGuide(); });
     });
 
-    function update() {
+    // Re-rendering replaces buttons; put keyboard focus back on the same control afterwards.
+    const keepFocus = (fn) => {
+      const a = document.activeElement;
+      const key = a && ['s', 'c', 'x', 'pr', 'r'].map((k) => (a.dataset && a.dataset[k] !== undefined ? `[data-${k}="${a.dataset[k]}"]` : '')).find(Boolean);
+      const box = a && a.closest && a.closest('#reg, #mine, #rank, #regs, #ex');
+      fn();
+      if (!key || !box) return;
+      const el = document.querySelector(`#${box.id} ${key}`) || (box.id === 'mine' ? $('#q') : null);
+      if (el) el.focus();
+    };
+    function update() { keepFocus(updateNow); }
+    keepFocusR = keepFocus;
+    function updateNow() {
       R = rankAll(); F = getFlags();
       if (!(st.pinned && st.sel)) st.sel = R[0] ? R[0].c.id : null;
       else if (!R.find((x) => x.c.id === st.sel)) { const c = CM[st.sel]; R.unshift({ c, sc: 0, hit: c.s.filter((s) => st.sym.has(s)), miss: c.s.filter((s) => !st.sym.has(s)), picked: 1 }); }
@@ -399,6 +428,7 @@
     issue.value = st.sel || '';
     if (!st.setTouched) st.set = careFor(st.sel && CM[st.sel], F);
     let renderCost = () => {};
+    let liveT = 0;
     const paintSet = seg('set', 'set', () => { st.setTouched = true; save(); renderCost(); });
     seg('cov', 'cov', () => renderCost());
     issue.addEventListener('change', () => {
@@ -413,13 +443,14 @@
       const ins = st.cov === 'ins';
       const cpOn = +st.ins['cp_' + set] > 0;
       $('#insf').hidden = !ins;
+      const bad = ins && $$('#insf [aria-invalid="true"]').length > 0;
       const vis = lines(c, set);
       const mx = Math.max(...vis.map((l) => l.hi), 1);
       $('#items').innerHTML = vis.map((l) => {
         const pl = ins && (l.k === 's' || (l.k === 'v' && !cpOn));
         const lo = pl ? l.lo * PLAN : l.lo;
         const hi = pl ? l.hi * PLAN : l.hi;
-        const pr = l.k === 'na' ? '—' : l.k === 'inc' ? 'Included' : ins && l.k === 'v' && cpOn ? 'Copay' : ins && l.k === 'rx' ? (l.brand ? '$12 – $36 copay' : '$12 copay') : rng(lo, hi);
+        const pr = l.k === 'na' ? '—' : l.k === 'inc' ? 'Included' : ins && l.k === 'v' && cpOn ? money(+st.ins['cp_' + set]) + ' copay' : ins && l.k === 'rx' ? (l.brand ? '$12 – $36 copay' : '$12 copay') : rng(lo, hi);
         const sr = sref(l.s);
         return `<div class="it ${l.k}"><div><div class="nm">${esc(l.n)}</div><div class="nt">${esc(l.d)}${pl ? ' · plan rate' : ''}${l.later ? ' · per session' : ''}${sr.length ? ` · <button type="button" class="sr" data-src="${sr[0]}">source ${sr.join(', ')}</button>` : ''}</div></div><div class="pr">${pr}</div>
           ${l.k === 'na' || l.k === 'inc' ? '' : `<div class="rb"><i style="left:${(lo / mx) * 100}%;width:${Math.max(((hi - lo) / mx) * 100, 1)}%"></i></div>`}</div>`;
@@ -431,13 +462,16 @@
       const I = T.ins;
       $('#tot').innerHTML = `<span class="sub">${ins ? 'Your estimated out-of-pocket' : 'Estimated total, cash price'} · ${SET[set]}${c ? ' · ' + esc(c.n) : ''}</span>
         <div class="big">${ins ? rng(I[0].t, I[1].t) : rng(T.cash[0], T.cash[1])}</div>
+        ${bad ? '<p class="fix">Fix the highlighted field to update this estimate.</p>' : ''}
         ${ins ? `<div class="sum">${I[0].viaDed ? '<div><span>Visit fee</span><span>through deductible</span></div>' : `<div><span>Visit copay</span><span>${money(I[0].cp)}</span></div>`}<div><span>Toward your deductible</span><span>${rng(I[0].ded, I[1].ded)}</span></div><div><span>Coinsurance (${Math.min(+st.ins.coi || 0, 100)}%)</span><span>${rng(I[0].coin, I[1].coin)}</span></div>${I[1].rx ? `<div><span>Prescription copays</span><span>${rng(I[0].rx, I[1].rx)}</span></div>` : ''}${I[1].otc ? `<div><span>Over-the-counter</span><span>${rng(I[0].otc, I[1].otc)}</span></div>` : ''}<div><span>Your plan pays about</span><span>${rng(I[0].plan, I[1].plan)}</span></div></div>`
           : `<div class="sum"><div><span>Biggest cost</span><span>${esc([...T.L].sort((a, b) => b.hi - a.hi)[0].n)}</span></div></div>`}
         ${warn ? `<div class="warn">${warn}</div>` : ''}
-        <a class="btn" href="care.html">Find ${esc(SET[set].toLowerCase())} nearby</a>`;
+        <a class="btn" href="care.html">Find ${esc(lc(SET[set]))} nearby</a>`;
+      clearTimeout(liveT);
+      liveT = setTimeout(() => { $('#totlive').textContent = `${ins ? 'Your estimated out-of-pocket' : 'Estimated total'}: ${$('#tot .big').textContent}`; }, 500);
       const all = ['pcp', 'uc', 'er'].map((s) => { const t = total(c, s); return { s, r: ins ? [t.ins[0].t, t.ins[1].t] : t.cash }; });
       const M = Math.max(...all.map((a) => a.r[1]), 1);
-      $('#cmp').innerHTML = '<span class="lbl">Same issue, three settings</span>' + all.map((a) => `<div class="row ${a.s === set ? 'on' : ''}"><span>${SET[a.s]}</span><span class="tr"><i style="left:${(a.r[0] / M) * 100}%;width:${Math.max(((a.r[1] - a.r[0]) / M) * 100, 1.5)}%"></i></span><span class="v">${rng(a.r[0], a.r[1])}</span></div>`).join('');
+      $('#cmp').innerHTML = `<span class="lbl">${c ? 'Same issue, three settings' : 'Same visit, three settings'}</span>` + all.map((a) => `<div class="row ${a.s === set ? 'on' : ''}"><span>${SET[a.s]}</span><span class="tr"><i style="left:${(a.r[0] / M) * 100}%;width:${Math.max(((a.r[1] - a.r[0]) / M) * 100, 1.5)}%"></i></span><span class="v">${rng(a.r[0], a.r[1])}</span></div>`).join('');
     };
     $('#srcl').innerHTML = SK.map((k, i) => `<li id="s${i + 1}"><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('');
 
@@ -455,7 +489,7 @@
         else if (i.id === 'coi' && n > 100) msg = 'Coinsurance must be between 0 and 100%.';
         err.textContent = msg;
         i.setAttribute('aria-invalid', String(!!msg));
-        if (msg) return;
+        if (msg) { renderCost(); return; }
         st.ins[i.id] = raw === '' ? '' : n;
         save(); renderCost();
       });
@@ -479,8 +513,10 @@
       drawer.classList.remove('open'); scrim.classList.remove('open');
       document.body.style.overflow = '';
       setTimeout(() => { drawer.hidden = true; scrim.hidden = true; }, reduceMotion ? 0 : 250);
+      if (location.hash === '#sources') history.replaceState(null, '', location.pathname + location.search);
       if (lastFocus) lastFocus.focus();
     };
+    addEventListener('hashchange', () => { if (location.hash === '#sources' && drawer.hidden) openDrawer(); });
     document.addEventListener('click', (e) => {
       const o = e.target.closest('[data-open="sources"]');
       const s = e.target.closest('.sr');
@@ -517,13 +553,14 @@
     const am = (x) => 'https://maps.apple.com/?q=' + encodeURIComponent(x);
     const pill = (k, label) => `<span class="pill" style="--dot:${TY[k].col}">${esc(label || TY[k].n)}</span>`;
     let renderCare = () => {};
-    seg('ft', 'ft', () => renderCare());
+    function saveCare() { try { sessionStorage.setItem('pw-care', JSON.stringify({ places: st.places, origin: st.origin, ft: st.ft })); } catch { /* ignore */ } }
+    const paintFt = seg('ft', 'ft', () => { saveCare(); renderCare(); });
     const estText = (k) => {
       const c = st.sel && CM[st.sel];
       if (k === 'sp' || k === 'hosp') return '';
       const t = total(c, k);
       const r = st.cov === 'ins' ? [t.ins[0].t, t.ins[1].t] : t.cash;
-      return `${c ? 'Typical cost for ' + esc(c.n.toLowerCase()) + ' here' : 'Typical visit fee'}: <b>${rng(r[0], r[1])}</b> ${st.cov === 'ins' ? 'out of pocket' : 'cash'}`;
+      return `${c ? 'Typical cost for ' + esc(lc(c.n)) + ' here' : 'Typical visit fee'}: <b>${rng(r[0], r[1])}</b> ${st.cov === 'ins' ? 'out of pocket' : 'cash'}`;
     };
     const hav = (a, b, c, d) => { const r = (x) => (x * Math.PI) / 180; const dl = r(c - a); const dn = r(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dn / 2) ** 2; return 2 * 3958.8 * Math.asin(Math.sqrt(h)); };
     async function jfetch(u, o, ms = 12000) { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms); try { const r = await fetch(u, { ...o, signal: ac.signal }); if (!r.ok) throw new Error(String(r.status)); return await r.json(); } finally { clearTimeout(tm); } }
@@ -590,7 +627,7 @@
         const best = st.places.filter(isRec).sort(byBest).slice(0, 6);
         const spec = st.places.filter((p) => !best.includes(p) && isSpec(p)).slice(0, 4);
         const rest = st.places.filter((p) => !best.includes(p) && !spec.includes(p) && (p.k !== 'sp' || !spk)).slice(0, 24);
-        groups = [[`Best fit${c ? ' for ' + esc(c.n.toLowerCase()) : ''}`, rec === 'er' ? 'Confirmed ERs first' : TY[rec].n, best], [c && c.sp ? esc(c.sp) : '', 'Matching specialists', spec], ['Also nearby', 'Nearest first', rest]].filter((g) => g[2].length);
+        groups = [[known() ? `Best fit${c ? ' for ' + esc(lc(c.n)) : ''}` : 'Closest', rec === 'er' ? 'Confirmed ERs first' : TY[rec].n, best], [c && c.sp ? esc(c.sp) : '', 'Matching specialists', spec], ['Also nearby', 'Nearest first', rest]].filter((g) => g[2].length);
       } else {
         let P = st.places.filter((p) => p.k === st.ft || (st.ft === 'er' && p.k === 'hosp'));
         if (st.ft === 'sp' && spk) { const m = P.filter(isSpec); if (m.length) P = m; }
@@ -601,18 +638,19 @@
       const spq = c ? (c.spq || c.sp || 'specialist') : 'specialist';
       const est = estText(rec);
       let idx = 0;
-      $('#cres').innerHTML = `<div class="note">${shown.length} places near ${esc(st.origin.label)}, from OpenStreetMap, which can be incomplete.${est ? ' ' + est + '.' : ''} <a href="${gm((st.ft === 'sp' ? spq : TY[st.ft === 'all' ? rec : st.ft].q) + ' near ' + st.origin.lat + ',' + st.origin.lon)}" target="_blank" rel="noopener">More on Google Maps</a> · <button type="button" class="lnk" id="reset">Clear results</button></div>
+      $('#cres').innerHTML = `<div class="note">${shown.length} ${shown.length === 1 ? 'place' : 'places'} near ${esc(st.origin.label)}, from OpenStreetMap, which can be incomplete.${est ? ' ' + est + '.' : ''} <a href="${gm((st.ft === 'sp' ? spq : TY[st.ft === 'all' ? rec : st.ft].q) + ' near ' + st.origin.lat + ',' + st.origin.lon)}" target="_blank" rel="noopener">More on Google Maps</a> · <button type="button" class="lnk" id="reset">Clear results</button> <button type="button" class="lnk" id="more" hidden>More places found. Show them</button></div>
         <div class="live"><div class="ll" id="ll">${shown.length ? groups.map(([t, sub, arr]) => `<h3 class="grp">${t}<small>${sub}</small></h3>` + arr.map((p) => {
           const i = idx++;
           const lab = p.noer ? 'Hospital, no ER' : p.k === 'sp' && p.spc ? p.spc.split(';')[0].replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase()) : '';
           const addr = [p.street, p.city].filter(Boolean).join(', ');
-          return `<div class="pl card" data-i="${i}"><div class="nm">${esc(p.name)}</div><div class="ds">${p.mi.toFixed(1)} mi</div>
+          return `<div class="pl card" data-i="${i}"><button type="button" class="nm" aria-label="Show ${esc(p.name)} on the map">${esc(p.name)}</button><div class="ds">${p.mi.toFixed(1)} mi</div>
             <div class="ty">${pill(p.k, lab)}</div>
             ${addr || p.ph ? `<address>${addr ? `<span>${esc(addr)}</span>` : ''}${p.ph ? `<a href="tel:${esc(p.ph.replace(/[^+\d]/g, ''))}">${esc(p.ph)}</a>` : ''}</address>` : ''}
             <div class="acts"><a class="btn pri" href="${gd(p.lat + ',' + p.lon)}" target="_blank" rel="noopener">Directions</a><a class="btn" href="https://maps.apple.com/?daddr=${p.lat},${p.lon}" target="_blank" rel="noopener">Apple Maps</a></div></div>`;
         }).join('')).join('') : '<div class="prog">Nothing of this type found nearby. Try another type or the Google Maps link above.</div>'}</div>
         <div class="mapc card"><div id="map" role="region" aria-label="Map of nearby care"></div><div class="legend">${['er', 'hosp', 'uc', 'pcp', 'sp'].map((k) => `<span style="--dot:${TY[k].col}"><i></i>${TY[k].n}</span>`).join('')}<span style="--dot:var(--ink)"><i></i>You</span></div></div></div>`;
-      $('#reset').onclick = () => { st.places = null; renderCare(); };
+      $('#more').onclick = () => renderLive();
+      $('#reset').onclick = () => { st.places = null; st.origin = null; saveCare(); renderCare(); };
       themeMap();
       loadLeaflet().then(() => {
         if (!$('#map')) return;
@@ -636,7 +674,7 @@
       const c = st.sel && CM[st.sel];
       const rec = careFor(c, F);
       $('#ftsp').textContent = c && c.sp ? c.sp : 'Specialists';
-      $('#fsub').textContent = c ? `For ${c.n.toLowerCase()}, ${SET[rec].toLowerCase()} is the best fit. Search a city or ZIP code, or use your location.` : 'Hospitals, urgent care and doctors near you, best fit first.';
+      $('#fsub').textContent = c ? `For ${lc(c.n)}, ${lc(SET[rec])} is the best fit. Search a city or ZIP code, or use your location.` : 'Hospitals, urgent care and doctors near you, best fit first.';
       if (st.places) { renderLive(); return; }
       const types = ['er', 'uc', 'pcp', 'sp'].filter((k) => st.ft === 'all' || st.ft === k).filter((k) => k !== 'sp' || (c && c.sp));
       const near = st.loc ? `near ${st.loc.lat.toFixed(4)},${st.loc.lon.toFixed(4)}` : st.zip ? 'near ' + st.zip : 'near me';
@@ -644,8 +682,9 @@
         const t = TY[k];
         const qq = (k === 'sp' ? (c.spq || c.sp) : t.q) + ' ' + near;
         const est = estText(k);
-        return `<div class="tc card ${k === rec ? 'rec' : ''}"><div class="top"><h3>${k === 'sp' ? esc(c.sp) : t.n}</h3>${k === rec ? '<span class="pill best">Best fit</span>' : ''}</div>
-          <p>${k === 'sp' ? `For follow-up on ${esc(c.n.toLowerCase())}. Many plans need a referral first.` : t.best}</p>${est ? `<p>${est}</p>` : ''}
+        const best = k === rec && known();
+        return `<div class="tc card ${best ? 'rec' : ''}"><div class="top"><h3>${k === 'sp' ? esc(c.sp) : t.n}</h3>${best ? '<span class="pill best">Best fit</span>' : ''}</div>
+          <p>${k === 'sp' ? `For follow-up on ${esc(lc(c.n))}. Many plans need a referral first.` : t.best}</p>${est ? `<p>${est}</p>` : ''}
           <div class="acts"><a class="btn pri" href="${gd(qq)}" target="_blank" rel="noopener">Directions to nearest</a><a class="btn" href="${gm(qq)}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="${am(qq)}" target="_blank" rel="noopener">Apple Maps</a></div></div>`;
       }).join('')}</div>` : '<div class="prog">Choose a health issue on the Symptom check page to see matching specialists.</div>');
     };
@@ -664,14 +703,19 @@
           seen.set(key, prev ? { ...prev, k: prev.k === 'hosp' && p.k === 'er' ? 'er' : prev.k, noer: prev.noer || p.noer, ph: prev.ph || p.ph, street: prev.street || p.street, city: prev.city || p.city, spc: prev.spc || p.spc } : p);
         });
         all = [...seen.values()].sort((a, b) => a.mi - b.mi);
-        st.places = all; st.origin = o; st.note = ''; renderLive();
+        const first = !st.places || st.origin !== o;
+        st.places = all; st.origin = o; st.note = ''; saveCare();
+        // Late results from the second source are added without moving the map away from a place the person picked.
+        if (first || !document.querySelector('.pl.on')) renderLive();
+        else { const n = $('#more'); if (n) { n.hidden = false; } }
       };
       const op = opPlaces(o).then(merge, () => null);
       let nomOk = true;
       try { merge(await nomPlaces(o)); } catch { nomOk = false; }
       if (!nomOk || !all.length) { await op; if (id === searchId && !all.length) throw new Error('no data'); }
     }
-    const fallback = (note) => { st.places = null; st.note = note; renderCare(); };
+    const fallback = (note) => { saveCare(); fallbackNow(note); };
+    const fallbackNow = (note) => { st.places = null; st.note = note; renderCare(); };
     const zip = $('#zip');
     const zerr = $('#ziperr');
     const showErr = (m) => { zerr.textContent = m; zip.setAttribute('aria-invalid', String(!!m)); if (m) zip.focus(); };
@@ -700,6 +744,12 @@
       }, () => { st.loc = null; fallback('Location access was blocked. Search a city or ZIP code instead, or use these links.'); }, { timeout: 9000, maximumAge: 300000 });
     };
     zip.value = st.zip;
+    try {
+      const c = JSON.parse(sessionStorage.getItem('pw-care') || 'null');
+      if (c && c.origin && Array.isArray(c.places)) { st.places = c.places; st.origin = c.origin; }
+      if (c && ['all', 'er', 'uc', 'pcp', 'sp'].includes(c.ft)) st.ft = c.ft;
+    } catch { /* ignore */ }
+    paintFt();
     renderCare();
   }
 })();
