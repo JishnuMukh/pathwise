@@ -1,0 +1,17 @@
+{
+  "name": "pathwise",
+  "private": true,
+  "description": "Checks for the Pathwise site. The site itself needs no build step.",
+  "type": "module",
+  "scripts": {
+    "lint": "html-validate index.html check.html costs.html care.html && stylelint \"assets/*.css\" && eslint assets/app.js assets/data.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "html-validate": "^9.4.0",
+    "stylelint": "^16.12.0",
+    "stylelint-config-recommended": "^14.0.1"
+  }
+}

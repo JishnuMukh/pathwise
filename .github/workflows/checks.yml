@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: HTML, CSS and JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Pages are up to date with build.py
+        run: python3 build.py && git diff --exit-code -- '*.html'
+      - run: npx html-validate index.html check.html costs.html care.html
+      - run: npx stylelint "assets/*.css"
+      - run: npx eslint assets/app.js assets/data.js
+
+  test:
+    name: Feature, formatting and accessibility tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest playwright axe-playwright-python
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest tests -q

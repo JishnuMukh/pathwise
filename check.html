@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symptom check | Pathwise</title>
+<meta name="description" content="Tap where it hurts or search your symptoms to see likely causes in plain English, warning signs and where to go.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141413'/%3E%3Cpath d='M9 23c0-6 14-4 14-11' fill='none' stroke='%23f5f2ed' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.2' fill='%238fa1ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="check">
+<a class="skip" href="#main">Skip to content</a>
+<header class="navw">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a>
+<div class="nl"><a href="check.html" aria-current="page">Symptom check</a><a href="costs.html">Costs</a><a href="care.html">Find care</a></div>
+<a class="sos" href="tel:911">Emergency? Call 911</a>
+</nav>
+<nav class="tabs" aria-label="Sections"><a href="check.html" aria-current="page">Symptom check</a><a href="costs.html">Costs</a><a href="care.html">Find care</a></nav>
+</header>
+<main id="main">
+<section class="wrap ph">
+<div><h1>Symptom <em>check</em></h1><p class="lead">Tap where it hurts or search, add what you're feeling, and get likely causes with where to go.</p></div>
+<img src="https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1400" srcset="https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=640 640w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=960 960w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1400 1400w, https://images.unsplash.com/photo-1758876023053-3aa541a0935b?auto=format&fit=crop&q=75&w=1920 1920w" sizes="(max-width: 860px) 100vw, 40vw" width="1600" height="1067" alt="A woman on a sofa looks down at her phone" fetchpriority="high" decoding="async" style="object-position:50% 30%">
+</section>
+
+<section class="wrap" aria-label="Symptom checker">
+<div class="tool card">
+<ol class="steps" id="steps" aria-label="Progress"><li data-s="1"><i>1</i>Choose where it hurts</li><li data-s="2"><i>2</i>Add your symptoms</li><li data-s="3"><i>3</i>See causes, costs and care</li></ol>
+<div class="fig"><div class="figin">
+<div class="figc">
+<div class="seg" role="group" aria-label="Body"><button type="button" data-sex="male" aria-pressed="true">Male</button><button type="button" data-sex="female" aria-pressed="false">Female</button></div>
+<div class="seg" role="group" aria-label="View"><button type="button" data-view="front" aria-pressed="true">Front</button><button type="button" data-view="back" aria-pressed="false">Back</button></div>
+</div>
+<div class="bodyw"><svg id="body" role="group" aria-label="Human body. Choose an area."></svg><div class="tip" id="tip"></div></div>
+<div class="regs" id="regs" role="group" aria-label="Body areas"></div>
+</div></div>
+<div class="pan">
+<div>
+<div class="field icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="Search a symptom, body part or condition" aria-label="Search symptoms, body parts or conditions" aria-controls="sug" aria-autocomplete="list"><div id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
+<div class="ex" id="ex"><span>Try an example:</span></div>
+</div>
+<div id="minew" hidden><div class="rh"><span class="lbl">Your symptoms</span><button type="button" class="lnk" id="clr">Clear all</button></div><div class="chips mine" id="mine"></div></div>
+<div id="reg"></div>
+<div class="qs">
+<div><span class="lbl" id="sevl">How bad is it?</span><div class="seg" role="group" aria-labelledby="sevl" id="sev"><button type="button" data-v="mild">Mild</button><button type="button" data-v="moderate">Moderate</button><button type="button" data-v="severe">Severe</button></div></div>
+<div><span class="lbl" id="durl">How long?</span><div class="seg" role="group" aria-labelledby="durl" id="dur"><button type="button" data-v="hours">Hours</button><button type="button" data-v="days">1–3 days</button><button type="button" data-v="week">4–14 days</button><button type="button" data-v="long">Weeks+</button></div></div>
+</div>
+</div>
+<div class="actbar"><p id="acttxt" aria-live="polite">Choose an area or try an example to begin.</p><a class="btn pri dim" id="seebtn" href="#causes">See likely causes</a></div>
+</div>
+</section>
+
+<section id="causes" class="wrap band">
+<div class="hd"><h2>Likely <em>causes</em></h2><p id="csub">Ranked by how well your symptoms fit.</p></div>
+<div id="flags"></div>
+<div class="cg"><div class="rank" id="rank"></div><div class="det card" id="det"></div></div>
+</section>
+
+<section id="where" class="wrap" style="padding-bottom:clamp(24px,4vw,48px)">
+<div class="hd"><h2>Where to <em>go</em></h2><p>How the three main kinds of care compare. Your best fit is highlighted.</p></div>
+<div class="guide card" style="padding:8px 8px 16px"><table id="guide">
+<caption>Visit fees are typical US self-pay ranges before tests; see the price sources on the Costs page. Insured averages are for employer plans (KFF 2026).</caption>
+<thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" data-c="pcp">Primary care</th><th scope="col" data-c="uc">Urgent care</th><th scope="col" data-c="er">Emergency room</th></tr></thead>
+<tbody>
+<tr><th scope="row">Go here for</th><td data-c="pcp">Ongoing or mild problems, check-ups, prescriptions and referrals</td><td data-c="uc">Same-day issues: infections, sprains, cuts, fevers, rashes</td><td data-c="er">Warning signs, chest pain, trouble breathing, severe pain or injury</td></tr>
+<tr><th scope="row">Appointment</th><td data-c="pcp">Usually needed</td><td data-c="uc">Walk in</td><td data-c="er">Walk in or arrive by ambulance</td></tr>
+<tr><th scope="row">Hours</th><td data-c="pcp">Weekday office hours</td><td data-c="uc">Evenings and weekends at most locations</td><td data-c="er">24 hours, every day</td></tr>
+<tr><th scope="row">Visit fee, self-pay</th><td data-c="pcp" data-fee="pcp">$130 – $300</td><td data-c="uc" data-fee="uc">$125 – $300</td><td data-c="er" data-fee="er">$1,064 – $4,253</td></tr>
+<tr><th scope="row">With insurance</th><td data-c="pcp">Average copay $27</td><td data-c="uc">Copays typically $20 – $75</td><td data-c="er">Often your deductible plus coinsurance</td></tr>
+</tbody></table></div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="fgrid">
+<div><a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a><p style="margin-top:12px;max-width:34ch">Plain-English symptom guidance, real price ranges and nearby care in one place.</p></div>
+<div><h2>Use Pathwise</h2><ul><li><a href="check.html">Symptom check</a></li><li><a href="costs.html">Costs</a></li><li><a href="care.html">Find care</a></li></ul></div>
+<div><h2>How it works</h2><ul><li><a href="check.html#where">Where to go guide</a></li><li><a href="costs.html#sources">Price sources and method</a></li><li><a href="#credits">Photo and data credits</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="https://github.com/JishnuMukh/pathwise">Source code on GitHub</a></li><li><a href="https://github.com/JishnuMukh/pathwise/blob/main/CHANGELOG.md">Change log</a></li><li><a href="https://github.com/JishnuMukh/pathwise/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li></ul></div>
+</div>
+<div class="fine">
+<p>Pathwise gives general health information. It isn't medical advice, a diagnosis or a price quote. In an emergency, call 911. Poison Control: 1-800-222-1222. Mental health crisis: call or text 988.</p>
+<p id="credits">Photos by <a href="https://unsplash.com/@silverkblack">Vitaly Gariev</a> on <a href="https://unsplash.com/">Unsplash</a>. Map data © OpenStreetMap contributors. Body illustration from react-native-body-highlighter (MIT).</p>
+</div>
+</div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/body.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

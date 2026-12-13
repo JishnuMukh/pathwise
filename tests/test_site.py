@@ -1,0 +1,324 @@
+"""End-to-end checks for every page: right input, wrong input and layout."""
+import re
+import pytest
+
+PAGES = ["index.html", "check.html", "costs.html", "care.html"]
+
+
+# ---------- every page ----------
+@pytest.mark.parametrize("path", PAGES)
+def test_page_loads_without_errors(make_page, path):
+    pg = make_page(path)
+    pg.wait_for_timeout(300)
+    assert pg.errors == []
+    assert pg.locator("h1").count() == 1
+    assert pg.locator("main#main").count() == 1
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_skip_link_is_first_and_works(make_page, path):
+    pg = make_page(path)
+    pg.keyboard.press("Tab")
+    assert pg.evaluate("document.activeElement.className") == "skip"
+    pg.keyboard.press("Enter")
+    assert pg.evaluate("location.hash") == "#main"
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_every_image_has_alt_and_size(make_page, path):
+    pg = make_page(path)
+    for img in pg.locator("img").all():
+        assert (img.get_attribute("alt") or "").strip(), "missing alt text"
+        assert img.get_attribute("width") and img.get_attribute("height")
+
+
+def test_no_photo_is_used_twice(make_page):
+    seen = {}
+    for path in PAGES:
+        pg = make_page(path)
+        for src in pg.eval_on_selector_all("img", "els => els.map(e => e.getAttribute('src'))"):
+            pid = re.search(r"photo-([\w-]+)\?", src).group(1)
+            assert pid not in seen, f"{pid} used on {seen.get(pid)} and {path}"
+            seen[pid] = path
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_main_menu_has_customer_links_only(make_page, path):
+    pg = make_page(path)
+    links = pg.eval_on_selector_all(".nav .nl a", "els => els.map(e => e.textContent.trim())")
+    assert links == ["Symptom check", "Costs", "Find care"]
+    assert pg.locator(".nav a[href*='github']").count() == 0
+    assert pg.locator("footer a[href*='github.com/JishnuMukh/pathwise']").count() >= 1
+    current = pg.eval_on_selector_all(".nav .nl a[aria-current=page]", "els => els.length")
+    assert current == (0 if path == "index.html" else 1)
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_no_placeholder_words(make_page, path):
+    text = make_page(path).inner_text("body").lower()
+    for w in ("demo", "concept", "lorem", "coming soon", "todo"):
+        assert w not in text
+
+
+@pytest.mark.parametrize("path", PAGES)
+@pytest.mark.parametrize("width", [390, 768, 1366])
+def test_no_sideways_scroll(make_page, path, width):
+    pg = make_page(path, width=width)
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("document.documentElement.scrollWidth") <= width
+
+
+# ---------- home ----------
+def test_home_headline_types_once_and_is_read_in_full(make_page):
+    pg = make_page("index.html")
+    h1 = pg.locator("h1")
+    assert h1.locator(".vh").inner_text() == "Not feeling right? Find out what might be going on."
+    assert h1.locator("[aria-hidden=true]").count() == 1
+    pg.wait_for_selector("#type.done", timeout=6000)
+    assert "what might be going on." in h1.locator("#type").inner_text()
+    pg.reload()
+    assert "done" in pg.locator("#type").get_attribute("class"), "typing should not replay in the same visit"
+
+
+def test_home_reduced_motion_shows_full_headline(make_page):
+    pg = make_page("index.html", reduced_motion="reduce")
+    assert "done" in pg.locator("#type").get_attribute("class")
+    assert "what might be going on." in pg.locator("#type").inner_text()
+
+
+def test_home_main_buttons_visible_without_scrolling(make_page):
+    pg = make_page("index.html", width=1366, height=768)
+    box = pg.locator(".hero .btn.pri").bounding_box()
+    assert box["y"] + box["height"] <= 768
+
+
+def test_home_has_no_stats_box(make_page):
+    assert make_page("index.html").locator(".stats").count() == 0
+
+
+# ---------- symptom check ----------
+def test_check_starts_empty(make_page):
+    pg = make_page("check.html")
+    assert "Nothing yet" in pg.inner_text("#rank")
+    assert "dim" in pg.locator("#seebtn").get_attribute("class")
+
+
+def test_check_see_causes_needs_a_symptom(make_page):
+    pg = make_page("check.html")
+    pg.click("#seebtn")
+    assert "Add at least one symptom" in pg.inner_text("#acttxt")
+    assert pg.evaluate("document.activeElement.id") == "q"
+
+
+def test_check_action_bar_visible_on_laptop(make_page):
+    pg = make_page("check.html", width=1366, height=768)
+    box = pg.locator("#seebtn").bounding_box()
+    assert box["y"] + box["height"] <= 768
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+@pytest.mark.parametrize("view,region", [("front", "chest"), ("front", "abdomen"), ("front", "head"), ("back", "back"), ("back", "legs")])
+def test_clicking_the_body_selects_each_area(make_page, sex, view, region):
+    pg = make_page("check.html")
+    pg.click(f"[data-sex={sex}]")
+    pg.click(f"[data-view={view}]")
+    g = pg.locator(f"#body g[data-r={region}]")
+    g.scroll_into_view_if_needed()
+    b = g.bounding_box()
+    # click a point that is actually part of that area, the way a person would
+    pt = pg.evaluate("""r => { const g = document.querySelector(`#body g[data-r=${r}]`); const p = g;
+        const bb = p.getBoundingClientRect(); for (let i = 0; i < 400; i++) { const x = bb.left + bb.width * ((i % 20) + .5) / 20, y = bb.top + bb.height * (Math.floor(i / 20) + .5) / 20;
+        const el = document.elementFromPoint(x, y); if (el && el.closest('g') === g) return [x, y]; } return null; }""", region)
+    assert pt, f"no clickable point found for {region}"
+    pg.mouse.click(*pt)
+    assert pg.locator(f"#body g[data-r={region}]").get_attribute("aria-pressed") == "true"
+    assert pg.locator("#reg h3").inner_text()
+    assert b["width"] > 0
+
+
+def test_check_example_ranks_strep(make_page):
+    pg = make_page("check.html")
+    pg.click("#ex [data-x='0']")
+    assert pg.locator("#rank button").count() >= 1
+    assert "Strep" in pg.inner_text("#rank button >> nth=0")
+    assert "Primary care" in pg.inner_text("#det .goto") or "Urgent care" in pg.inner_text("#det .goto")
+
+
+def test_check_search_add_and_no_match(make_page):
+    pg = make_page("check.html")
+    pg.fill("#q", "cough")
+    pg.keyboard.press("Enter")
+    assert pg.locator("#mine .chip").count() == 1
+    pg.fill("#q", "zzzz")
+    assert "No match" in pg.inner_text("#sug")
+    pg.keyboard.press("Escape")
+    assert pg.locator("#sug").is_hidden()
+
+
+def test_check_red_flag_goes_to_er(make_page):
+    pg = make_page("check.html")
+    pg.fill("#q", "worst-ever")
+    pg.keyboard.press("Enter")
+    assert "Call 911" in pg.inner_text("#flags")
+    assert "Bleeding around the brain" in pg.inner_text("#rank")
+    assert "Emergency room" in pg.inner_text("#det .goto")
+    assert "rec" in pg.locator("#guide th[data-c=er]").get_attribute("class")
+
+
+def test_check_state_survives_refresh_and_reaches_costs(make_page, base_url):
+    pg = make_page("check.html")
+    pg.click("#ex [data-x='2']")
+    pg.reload()
+    assert pg.locator("#mine .chip").count() == 3
+    pg.goto(f"{base_url}/costs.html")
+    assert pg.locator("#issue").input_value() != ""
+
+
+def test_check_remove_and_clear(make_page):
+    pg = make_page("check.html")
+    pg.click("#ex [data-x='1']")
+    pg.click("#mine .chip >> nth=0")
+    assert pg.locator("#mine .chip").count() == 1
+    pg.click("#clr")
+    assert pg.locator("#minew").is_hidden()
+
+
+# ---------- costs ----------
+def _money(s):
+    return [int(x.replace(",", "")) for x in re.findall(r"\$([\d,]+)", s)]
+
+
+def test_costs_cash_visit_matches_sources(make_page):
+    pg = make_page("costs.html")
+    pg.click("#set [data-v=uc]")
+    assert _money(pg.inner_text("#tot .big")) == [125, 300]
+
+
+def test_costs_strep_urgent_care(make_page):
+    pg = make_page("costs.html")
+    pg.select_option("#issue", "strep")
+    pg.click("#set [data-v=uc]")
+    cash = _money(pg.inner_text("#tot .big"))
+    assert cash[0] >= 125 and cash[1] > cash[0]
+    pg.click("#cov [data-v=ins]")
+    ins = _money(pg.inner_text("#tot .big"))
+    assert ins[0] >= 50 and ins[1] < cash[1]
+
+
+def test_costs_insurance_input_errors(make_page):
+    pg = make_page("costs.html")
+    pg.click("#cov [data-v=ins]")
+    before = pg.inner_text("#tot .big")
+    pg.fill("#coi", "150")
+    assert "between 0 and 100" in pg.inner_text("#e_coi")
+    assert pg.get_attribute("#coi", "aria-invalid") == "true"
+    assert pg.inner_text("#tot .big") == before
+    pg.fill("#ded", "")
+    assert "Enter a number" in pg.inner_text("#e_ded")
+    pg.fill("#coi", "30")
+    assert pg.inner_text("#e_coi") == ""
+
+
+def test_costs_insurance_values_persist(make_page, base_url):
+    pg = make_page("costs.html")
+    pg.click("#cov [data-v=ins]")
+    pg.fill("#ded", "500")
+    pg.reload()
+    assert pg.input_value("#ded") == "500"
+    assert pg.locator("#insf").is_visible()
+
+
+def test_costs_er_warning_for_minor_issue(make_page):
+    pg = make_page("costs.html")
+    pg.select_option("#issue", "strep")
+    pg.click("#set [data-v=er]")
+    assert "costs far more" in pg.inner_text("#tot")
+
+
+@pytest.mark.parametrize("close", ["escape", "button", "outside"])
+def test_costs_sources_panel_opens_and_closes(make_page, close):
+    pg = make_page("costs.html")
+    pg.click(".srcbtn")
+    pg.wait_for_selector("#sources.open")
+    assert pg.locator("#srcl li").count() >= 30
+    if close == "escape":
+        pg.keyboard.press("Escape")
+    elif close == "button":
+        pg.click("#sources [data-close]")
+    else:
+        pg.mouse.click(20, 400)
+    pg.wait_for_selector("#sources", state="hidden")
+    assert pg.evaluate("document.activeElement.classList.contains('srcbtn')")
+
+
+def test_costs_source_link_opens_that_source(make_page):
+    pg = make_page("costs.html")
+    pg.click("#items .sr >> nth=0")
+    pg.wait_for_selector("#sources.open")
+    assert pg.locator("#srcl li.hit").count() == 1
+
+
+# ---------- find care ----------
+def test_care_empty_and_bad_zip(make_page):
+    pg = make_page("care.html")
+    pg.click("#ff button[type=submit]")
+    assert "Enter a city or ZIP" in pg.inner_text("#ziperr")
+    pg.fill("#zip", "123")
+    pg.click("#ff button[type=submit]")
+    assert "5 digits" in pg.inner_text("#ziperr")
+    assert pg.get_attribute("#zip", "aria-invalid") == "true"
+
+
+def test_care_unknown_place(make_page):
+    pg = make_page("care.html")
+    pg.fill("#zip", "zzzzqqq")
+    pg.click("#ff button[type=submit]")
+    pg.wait_for_function("document.querySelector('#ziperr').textContent.length > 0")
+    assert "couldn’t find" in pg.inner_text("#ziperr")
+
+
+def _search(pg):
+    pg.fill("#zip", "07102")
+    pg.click("#ff button[type=submit]")
+    pg.wait_for_selector(".pl", timeout=15000)
+    pg.wait_for_timeout(2600)  # let both data sources finish
+
+
+def test_care_ranks_confirmed_general_er_first(make_page, base_url):
+    pg = make_page("check.html")
+    pg.fill("#q", "worst-ever")
+    pg.keyboard.press("Enter")
+    pg.goto(f"{base_url}/care.html")
+    _search(pg)
+    names = pg.eval_on_selector_all(".pl .nm", "els => els.map(e => e.textContent)")
+    assert names[0] == "Regional Medical Center", names
+    assert names.index("Nearby Community Hospital") < names.index("St. Testa Children's Hospital")
+    assert "Confirmed ERs first" in pg.inner_text(".grp >> nth=0")
+
+
+def test_care_cards_stack_address_and_phone(make_page):
+    pg = make_page("care.html", width=390)
+    _search(pg)
+    card = pg.locator(".pl", has_text="Regional Medical Center")
+    assert card.locator("address span").count() == 1
+    assert card.locator("address a[href^='tel:']").count() == 1
+    assert pg.locator(".sep").count() == 0
+    assert pg.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+def test_care_filter_and_legend(make_page):
+    pg = make_page("care.html")
+    _search(pg)
+    assert pg.locator(".legend span").count() == 6
+    pg.click("#ft [data-v=uc]")
+    tys = pg.eval_on_selector_all(".pl .pill", "els => els.map(e => e.textContent)")
+    assert tys and all(t == "Urgent care" for t in tys)
+    pg.click("#reset")
+    assert pg.locator(".tc").count() >= 1
+
+
+def test_care_zip_persists(make_page):
+    pg = make_page("care.html")
+    _search(pg)
+    pg.reload()
+    assert pg.input_value("#zip") == "07102"

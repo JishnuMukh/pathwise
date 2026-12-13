@@ -1,0 +1,1 @@
+{"elements": [{"type": "node", "lat": 40.02, "lon": -74.02, "tags": {"amenity": "hospital", "name": "Women's Maternity Hospital", "emergency": "yes"}}, {"type": "node", "lat": 40.006, "lon": -74.006, "tags": {"healthcare": "urgent_care", "name": "Express Walk-In Clinic", "phone": "555-0100"}}]}

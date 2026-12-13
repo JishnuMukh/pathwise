@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What care costs | Pathwise</title>
+<meta name="description" content="Itemized US price ranges for primary care, urgent care and the ER, with or without insurance, from published sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23141413'/%3E%3Cpath d='M9 23c0-6 14-4 14-11' fill='none' stroke='%23f5f2ed' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.2' fill='%238fa1ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="costs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="navw">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a>
+<div class="nl"><a href="check.html">Symptom check</a><a href="costs.html" aria-current="page">Costs</a><a href="care.html">Find care</a></div>
+<a class="sos" href="tel:911">Emergency? Call 911</a>
+</nav>
+<nav class="tabs" aria-label="Sections"><a href="check.html">Symptom check</a><a href="costs.html" aria-current="page">Costs</a><a href="care.html">Find care</a></nav>
+</header>
+<main id="main">
+<section class="wrap ph">
+<div><h1>What care <em>costs</em></h1><p class="lead">Itemized self-pay ranges from published sources, or your share with insurance.</p></div>
+<img src="https://images.unsplash.com/photo-1758523418784-efd368723c42?auto=format&fit=crop&q=75&w=1400" srcset="https://images.unsplash.com/photo-1758523418784-efd368723c42?auto=format&fit=crop&q=75&w=640 640w, https://images.unsplash.com/photo-1758523418784-efd368723c42?auto=format&fit=crop&q=75&w=960 960w, https://images.unsplash.com/photo-1758523418784-efd368723c42?auto=format&fit=crop&q=75&w=1400 1400w, https://images.unsplash.com/photo-1758523418784-efd368723c42?auto=format&fit=crop&q=75&w=1920 1920w" sizes="(max-width: 860px) 100vw, 40vw" width="1600" height="1067" alt="A man reads a letter at his kitchen table with a cup of coffee" fetchpriority="high" decoding="async" style="object-position:50% 40%">
+</section>
+
+<section class="wrap" aria-label="Cost estimate">
+<div class="ctl">
+<div class="field"><label class="lbl" for="issue">Health issue</label><select id="issue"><option value="">Just a visit, no specific issue</option></select></div>
+<div><span class="lbl" id="setl">Care setting</span><div class="seg" role="group" aria-labelledby="setl" id="set"><button type="button" data-v="pcp">Primary care</button><button type="button" data-v="uc">Urgent care</button><button type="button" data-v="er">Emergency room</button></div></div>
+<div><span class="lbl" id="covl">Coverage</span><div class="seg" role="group" aria-labelledby="covl" id="cov"><button type="button" data-v="cash">Uninsured / cash</button><button type="button" data-v="ins">Insured</button></div></div>
+</div>
+<div class="ins" id="insf" hidden>
+<label for="cp_pcp">Primary care copay ($)<input id="cp_pcp" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_pcp"><span class="err" id="e_cp_pcp"></span></label>
+<label for="cp_uc">Urgent care copay ($)<input id="cp_uc" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_uc"><span class="err" id="e_cp_uc"></span></label>
+<label for="cp_er">ER copay ($, 0 if none)<input id="cp_er" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_cp_er"><span class="err" id="e_cp_er"></span></label>
+<label for="ded">Deductible left ($)<input id="ded" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_ded"><span class="err" id="e_ded"></span></label>
+<label for="coi">Coinsurance (%)<input id="coi" type="number" min="0" max="100" step="1" inputmode="decimal" aria-describedby="e_coi"><span class="err" id="e_coi"></span></label>
+<label for="oop">Out-of-pocket max left ($)<input id="oop" type="number" min="0" step="1" inputmode="decimal" aria-describedby="e_oop"><span class="err" id="e_oop"></span></label>
+</div>
+<div class="cw">
+<div><div class="items card" id="items"></div><div class="cmp card" id="cmp"></div>
+<button type="button" class="btn srcbtn" data-open="sources">How these estimates work and sources</button></div>
+<div class="tot" id="tot" aria-live="polite"></div>
+</div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="sources" role="dialog" aria-modal="true" aria-labelledby="srch" hidden>
+<header><h2 id="srch">How these <em>estimates</em> work</h2><button type="button" class="x" data-close>Close</button></header>
+<div class="body">
+<p>Ranges are typical US self-pay prices from the published sources below, not quotes, and your bill can land outside them. Insured estimates assume in-network care priced at about 90% of the cash price (insurer rates average slightly below hospital cash prices), your copay for the visit, your deductible and coinsurance for everything else, and a $12 generic or $36 preferred-brand copay per prescription.</p>
+<p>Starting insurance values are averages for employer plans from KFF's 2026 survey. Urgent care copays typically run $20 to $75. $10,600 is the 2026 legal out-of-pocket maximum. Replace them with your plan's numbers.</p>
+<p>If you're uninsured, ask for the self-pay price before you're seen, and ask nonprofit hospitals about financial assistance. For scheduled care you have a right to a Good Faith Estimate.</p>
+<h3 style="margin-top:8px">Sources, checked December 2026</h3>
+<ol id="srcl"></ol>
+</div>
+</aside>
+</main>
+<footer>
+<div class="wrap">
+<div class="fgrid">
+<div><a class="logo" href="index.html" aria-label="Pathwise home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M9 23c0-6 14-4 14-11" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="10" r="3.2" fill="var(--acc)"/></svg><span>Pathwise</span></a><p style="margin-top:12px;max-width:34ch">Plain-English symptom guidance, real price ranges and nearby care in one place.</p></div>
+<div><h2>Use Pathwise</h2><ul><li><a href="check.html">Symptom check</a></li><li><a href="costs.html">Costs</a></li><li><a href="care.html">Find care</a></li></ul></div>
+<div><h2>How it works</h2><ul><li><a href="check.html#where">Where to go guide</a></li><li><a href="costs.html#sources">Price sources and method</a></li><li><a href="#credits">Photo and data credits</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="https://github.com/JishnuMukh/pathwise">Source code on GitHub</a></li><li><a href="https://github.com/JishnuMukh/pathwise/blob/main/CHANGELOG.md">Change log</a></li><li><a href="https://github.com/JishnuMukh/pathwise/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li></ul></div>
+</div>
+<div class="fine">
+<p>Pathwise gives general health information. It isn't medical advice, a diagnosis or a price quote. In an emergency, call 911. Poison Control: 1-800-222-1222. Mental health crisis: call or text 988.</p>
+<p id="credits">Photos by <a href="https://unsplash.com/@silverkblack">Vitaly Gariev</a> on <a href="https://unsplash.com/">Unsplash</a>. Map data © OpenStreetMap contributors. Body illustration from react-native-body-highlighter (MIT).</p>
+</div>
+</div>
+</footer>
+<script src="assets/data.js"></script>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
