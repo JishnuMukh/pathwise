@@ -384,7 +384,7 @@ function renderLive(){
  const spq=c?(c.spq||c.sp||'specialist'):'specialist';
  const est=estText(rec);
  let idx=0;
- $('#cres').innerHTML=`<div class="note">${shown.length} places near ${esc(st.origin.label)} from OpenStreetMap, which can be incomplete.${est?' '+est+'.':''} <a href="${gm((st.ft==='sp'?spq:TY[st.ft==='all'?rec:st.ft].q)+' near '+st.origin.lat+','+st.origin.lon)}" target="_blank" rel="noopener">More on Google Maps</a> · <button class="lnk" id="reset" style="padding:0">Clear results</button></div>
+ $('#cres').innerHTML=`<div class="note">${shown.length} places near ${esc(st.origin.label)}, from OpenStreetMap, which can be incomplete.${est?' '+est+'.':''} <a href="${gm((st.ft==='sp'?spq:TY[st.ft==='all'?rec:st.ft].q)+' near '+st.origin.lat+','+st.origin.lon)}" target="_blank" rel="noopener">More on Google Maps</a> · <button class="lnk" id="reset" style="padding:0">Clear results</button></div>
  <div class="live"><div class="ll" id="ll">${shown.length?groups.map(([t,sub,arr])=>`<h3 class="grp">${t}<small>${sub}</small></h3>`+arr.map(p=>{const i=idx++;const lab=p.k==='sp'&&p.spc?p.spc.split(';')[0].replace(/_/g,' ').replace(/^./,m=>m.toUpperCase()):'';
   return`<div class="pl card" data-i="${i}"><div class="nm">${esc(p.name)}</div><div class="ds">${p.mi.toFixed(1)} mi</div>
   <div class="mt">${pill(p.k,lab)}${p.addr?`<span class="sep">${esc(p.addr)}</span>`:''}${p.ph?`<span class="sep"><a href="tel:${esc(p.ph.replace(/[^+\d]/g,''))}">${esc(p.ph)}</a></span>`:''}</div>
