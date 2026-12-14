@@ -14,14 +14,14 @@ facepressure|Facial pressure|head|||sinus cheeks
 swollenglands|Swollen neck glands|head|||lymph nodes
 lightsens|Light sensitivity|head
 vision|Vision changes|head|||blurry eyes
-dizziness|Dizziness|head|||lightheaded faint vertigo
+dizziness|Dizziness|head|||lightheaded faint fainted vertigo
 headinjury|Recent head injury|head|||hit head concussion
 facedroop|Face drooping or slurred speech|head|call|Face drooping, arm weakness or slurred speech are stroke signs. Note the time they started.|stroke
 confusion|New confusion|head|call|New confusion needs emergency evaluation.|disoriented
 chestpain|Chest pain or tightness|chest|||chest
 chestradiate|Chest pressure spreading to arm, jaw or back|chest|call|Chest pressure that spreads to the arm, jaw or back can be a heart attack.|heart attack
 sob|Shortness of breath|chest|||breathless winded breathing
-severesob|Struggling to breathe|chest,skin|call|Struggling to breathe is an emergency.|can't breathe
+severesob|Struggling to breathe|chest,skin|call|Struggling to breathe is an emergency.|can't breathe cant breathe cannot breathe choking
 cough|Cough|chest,head
 sputum|Coughing up mucus|chest|||phlegm
 wheeze|Wheezing|chest|||asthma
@@ -37,10 +37,10 @@ diarrhea|Diarrhea|abdomen
 constipation|Constipation|abdomen
 bloating|Bloating or gas|abdomen
 appetite|Loss of appetite|abdomen
-burnurine|Burning when peeing|abdomen|||urination urine
+burnurine|Burning when peeing|abdomen|||urination urine uti bladder infection
 frequrine|Peeing more often|abdomen|||urination urine
 flankpain|Pain in side or flank|abdomen,back|||kidney
-bloodstool|Black or bloody stool|abdomen|today|Black or bloody stool can mean internal bleeding.
+bloodstool|Black or bloody stool|abdomen|er|Black or bloody stool can mean internal bleeding and should be checked in an ER today.
 rigid|Severe pain with a hard belly|abdomen|call|A hard, very tender belly can mean a burst organ or blockage.
 lowback|Lower back pain|back|||backache spine
 upperback|Neck or upper back pain|back,head|||neck
@@ -56,12 +56,12 @@ weakarm|Sudden weakness on one side|arms,legs|call|Sudden weakness on one side i
 injury|Recent fall or injury|arms,legs,back,chest|||fell accident sports
 swelling|Swelling|arms,legs,skin|||swollen
 bruising|Bruising|arms,legs,skin
-deformity|Limb looks bent after injury|arms,legs|today|A visibly bent limb, or bone through the skin, needs emergency care.|broken fracture
+deformity|Limb looks bent after injury|arms,legs|er|A visibly bent limb, or bone through the skin, needs emergency care.|broken fracture
 kneepain|Knee pain|legs
 anklepain|Ankle pain|legs|||foot
 heelpain|Heel pain in the morning|legs|||foot
 calfpain|Calf pain|legs
-legswelling|One leg swollen, warm and red|legs|today|A swollen, warm, red leg can be a blood clot.|clot
+legswelling|One leg swollen, warm and red|legs|er|A swollen, warm, red leg can be a blood clot and should be checked in an ER today.|clot
 cantbear|Can't put weight on it|legs
 popping|Popping or locking joint|legs,arms
 jointred|Hot, red, swollen joint|legs,arms|||toe

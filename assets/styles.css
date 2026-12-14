@@ -58,7 +58,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .btn.pri { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .btn.pri:hover { background: color-mix(in srgb, var(--ink) 86%, var(--acc)); }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-.seg { display: inline-flex; flex-wrap: wrap; background: var(--sf); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--sf); border-radius: 999px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: none; border-radius: 999px; padding: 8px 16px; min-height: 42px; font-weight: 500; font-size: 15px; color: var(--mut); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ln); background: var(--card); font-size: 15px; line-height: 1.2; text-align: left; }
@@ -104,7 +104,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero figure { order: -1; }
-  .hero img { height: 46vh; min-height: 260px; }
+  .hero img { height: 32vh; min-height: 200px; }
   .hero h1 { min-height: 2.94em; }
 }
 
@@ -183,7 +183,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .conds button small { font-size: 13px; font-weight: 400; color: var(--mut); }
 .conds button:hover { border-color: var(--parth); }
 .conds button.sel { border-color: var(--acc); background: var(--accs); }
-.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 18px; }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; }
 .pick { border: 1px dashed var(--ln); border-radius: 20px; padding: 22px; color: var(--mut); }
 .pick .regs { justify-content: flex-start; max-width: none; margin-top: 12px; }
 .actbar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 20px; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--ln); border-radius: 0 0 var(--radius) var(--radius); }
@@ -254,9 +254,9 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .it .rb i { position: absolute; top: 0; bottom: 0; background: var(--ink); border-radius: 3px; }
 .it.na .nm, .it.inc .nm, .it.na .pr, .it.inc .pr { color: var(--mut); font-weight: 500; }
 .it.mb .rb i { background: repeating-linear-gradient(90deg, var(--mut) 0 4px, transparent 4px 7px); }
-.sr { color: var(--mut); border: 0; background: none; padding: 0; font-size: 14px; text-decoration: underline; }
+.sr { color: var(--mut); border: 0; background: none; padding: 0 2px; font-size: 14px; text-decoration: underline; }
 .tot { border-radius: var(--radius); background: var(--ink); color: var(--bg); padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 14px; position: sticky; top: 100px; }
-.tot .big { font: 600 clamp(52px, 6vw, 84px)/0.95 var(--sans); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.tot .big { white-space: nowrap; font: 600 clamp(40px, 4.6vw, 72px)/0.95 var(--sans); font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .tot .sub { opacity: 0.8; font-size: 15px; }
 .tot .warn { background: color-mix(in srgb, var(--bg) 14%, transparent); border-radius: 14px; padding: 11px 13px; font-size: 15px; }
 .sum { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent); padding-top: 14px; font-size: 15px; }
@@ -336,7 +336,7 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
 .fine { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ln); font-size: 14px; display: grid; gap: 6px; }
 
 /* small helpers used by the app script */
-.btn.dim { opacity: 0.55; }
+.btn.dim, .btn.pri.dim { background: var(--sf); color: var(--mut); border-color: var(--lnf); }
 .nomatch { padding: 12px 14px; font-size: 15px; margin: 0; }
 #srcl li.hit { color: var(--ink); font-weight: 600; }
 .det .ab { margin-top: 12px; font-size: 18px; }
@@ -347,14 +347,13 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
 .note b, .tc b { color: var(--ink); }
 @media (max-width: 480px) { .sos .wide { display: none; } }
 @media (max-width: 520px) {
-  .seg { display: flex; width: 100%; }
-  .seg button { flex: 1 1 auto; padding-inline: 10px; }
+  .seg { display: flex; flex-wrap: wrap; width: 100%; border-radius: 22px; overflow: visible; }
+  .seg button { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
 }
 #body g[data-r]:focus-visible path { stroke: var(--acc); stroke-width: 3; }
 .guide thead .tag { display: none; margin-top: 8px; font: 600 12px/1 var(--sans); font-stretch: 100%; letter-spacing: 0.02em; color: var(--acc); }
 .guide thead .rec .tag { display: block; }
-.ins .err { display: block; min-height: 0; }
-.ins > div { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--mut); }
+.ins > div { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 14px; font-weight: 600; color: var(--mut); }
 .tot .fix { font-size: 15px; opacity: 0.85; }
 .pl .nm { border: 0; background: none; padding: 0; text-align: left; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
 .pl .nm:hover { text-decoration: underline; }
@@ -364,3 +363,9 @@ footer { border-top: 1px solid var(--ln); margin-top: clamp(56px, 8vw, 112px); p
   #body { height: 46vh; min-height: 300px; }
 }
 #sug [aria-selected="true"] { background: var(--sf); }
+.seg::-webkit-scrollbar { display: none; }
+.flagw { padding-top: 16px; }
+.flag.compact { margin-bottom: 0; padding: 16px 20px; }
+.flag.compact h3 { font-size: 22px; }
+.crisis { margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; background: var(--red); color: var(--red-ink); font-size: 15px; }
+.crisis a { color: inherit; font-weight: 700; }

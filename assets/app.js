@@ -6,8 +6,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
   const rng = (a, b) => (Math.round(a) === Math.round(b) ? money(a) : money(a) + ' – ' + money(b));
-  const up = { pcp: 'uc', uc: 'er', er: 'er' };
-  const page = document.body.dataset.page;
+    const page = document.body.dataset.page;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- state: the session follows you from page to page and survives a refresh ---------- */
@@ -38,9 +37,10 @@
   }
 
   /* ---------- ranking and warning signs ---------- */
-  function rankAll() {
+  function rankAll(flags) {
     const U = [...st.sym];
     if (!U.length) return [];
+    const FC = new Set(flags.flatMap((f) => f.c));
     return CO.map((c) => {
       const w = c.s.map((s, i) => (i < 2 ? 2 : 1));
       const tot = w.reduce((a, b) => a + b, 0);
@@ -53,38 +53,44 @@
       if (st.dur === 'hours') sc *= c.chr ? 0.9 : 1.05;
       if (st.sev === 'severe' && c.care !== 'pcp') sc *= 1.06;
       if (st.sev === 'mild' && c.care === 'er' && !hit.some((s) => SYM[s].lv)) sc *= 0.85;
-      const urg = hit.some((s) => SYM[s].lv);
+      const urg = hit.some((s) => SYM[s].lv) || FC.has(c.id);
+      if (c.care === 'er' && hit.length < 2 && !urg) return null; // one common symptom isn't enough to suggest an emergency
       return { c, sc: Math.min(sc, 0.99), hit, urg, miss: c.s.filter((s) => !st.sym.has(s)) };
     }).filter((x) => x && (x.sc > 0.18 || x.urg)).sort((a, b) => (b.urg - a.urg) || (b.sc - a.sc));
   }
+  // Warning signs. lv: 'call' = call 911, 'er' = go to an ER today, 'today' = get care today.
+  // c lists the conditions a combined sign points to, so they rank first.
   function getFlags() {
     const U = st.sym;
     const has = (a) => a.every((x) => U.has(x));
+    const any = (a) => a.some((x) => U.has(x));
     const f = [];
-    U.forEach((id) => { const s = SYM[id]; if (s.lv) f.push({ lv: s.lv, m: s.msg }); });
-    if (has(['chestpain', 'sob'])) f.push({ lv: 'call', m: 'Chest pain together with shortness of breath needs emergency evaluation.' });
-    if (U.has('chestpain') && st.sev === 'severe') f.push({ lv: 'call', m: 'Severe chest pain should be checked in an emergency room.' });
-    if (has(['fever', 'stiffneck'])) f.push({ lv: 'today', m: 'Fever with a stiff neck can be meningitis. Get seen right away.' });
-    if (U.has('headinjury') && (U.has('vomiting') || U.has('confusion'))) f.push({ lv: 'call', m: 'Vomiting or confusion after a head injury needs an emergency room.' });
-    if (U.has('legswelling') && (U.has('sob') || U.has('painbreath'))) f.push({ lv: 'call', m: 'A swollen leg with breathing trouble can mean a clot has reached the lungs.' });
-    if (U.has('abpain') && st.sev === 'severe') f.push({ lv: 'today', m: 'Severe belly pain should be checked today, at urgent care or an ER.' });
-    if (U.has('flankpain') && U.has('fever')) f.push({ lv: 'today', m: 'Side pain with fever can be a kidney infection or infected stone. Get seen today.' });
-    if (U.has('jointred') && U.has('fever')) f.push({ lv: 'today', m: 'A hot, swollen joint with fever needs same-day care to rule out infection.' });
+    U.forEach((id) => { const s = SYM[id]; if (s.lv) f.push({ lv: s.lv, m: s.msg, c: [] }); });
+    if (U.has('chestpain')) {
+      if (any(['sob', 'palpitations', 'dizziness', 'nausea'])) f.push({ lv: 'call', m: 'Chest pain with shortness of breath, a racing heart, dizziness or nausea can be a heart attack.', c: ['heart', 'pe'] });
+      else if (st.sev === 'severe') f.push({ lv: 'call', m: 'Severe chest pain should be checked in an emergency room now.', c: ['heart'] });
+      else if (!U.has('injury')) f.push({ lv: 'er', m: 'New or unexplained chest pain should be checked in an emergency room today.', c: ['heart'] });
+    }
+    if (has(['fever', 'stiffneck'])) f.push({ lv: 'er', m: 'Fever with a stiff neck can be meningitis. Go to an emergency room now.', c: ['mening'] });
+    if (U.has('headinjury') && any(['vomiting', 'confusion'])) f.push({ lv: 'call', m: 'Vomiting or confusion after a head injury needs an emergency room.', c: ['concussion'] });
+    if (U.has('legswelling') && any(['sob', 'painbreath'])) f.push({ lv: 'call', m: 'A swollen leg with breathing trouble can mean a clot has reached the lungs.', c: ['pe'] });
+    if (U.has('abpain') && st.sev === 'severe') f.push({ lv: 'er', m: 'Severe belly pain should be checked in an emergency room today.', c: ['appy', 'perit'] });
+    if (has(['flankpain', 'fever'])) f.push({ lv: 'today', m: 'Side pain with fever can be a kidney infection or infected stone. Get seen today.', c: ['pyelo', 'stone'] });
+    if (has(['jointred', 'fever'])) f.push({ lv: 'today', m: 'A hot, swollen joint with fever needs same-day care to rule out infection.', c: ['cell'] });
     return f;
   }
   // "Call 911" warning signs always mean the ER. Same-day signs mean at least urgent care.
   const careFor = (c, flags) => {
-    if (flags.some((f) => f.lv === 'call')) return 'er';
+    if (flags.some((f) => f.lv === 'call' || f.lv === 'er')) return 'er';
     let k = c ? c.care : 'pcp';
-    if (flags.length && k === 'pcp') k = 'uc';
-    if (st.sev === 'severe') k = up[k];
+    if ((flags.length || st.sev === 'severe') && k === 'pcp') k = 'uc';
     return k;
   };
   const known = () => st.sym.size > 0 || !!st.sel;
   // Condition names keep their capitals (COVID-19, GERD); only the first letter is lowered mid-sentence.
   const lc = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
-  let R = rankAll();
   let F = getFlags();
+  let R = rankAll(F);
   if (!(st.pinned && st.sel)) st.sel = R[0] ? R[0].c.id : null;
 
   /* ---------- costs math ---------- */
@@ -125,7 +131,7 @@
       const pool = svc + (cp > 0 ? 0 : visitAllowed);
       const ded = Math.min(pool, D);
       const coin = Math.max(0, pool - D) * co;
-      const rx = Ls.filter((l) => l.k === 'rx').reduce((a, l) => a + (j && l.brand ? RXB : RXG), 0);
+      const rx = Ls.filter((l) => l.k === 'rx').reduce((a, l) => a + Math.min(j && l.brand ? RXB : RXG, v(l)), 0); // never more than the cash price
       const otc = Ls.filter((l) => l.k === 'otc').reduce((a, l) => a + v(l), 0);
       const covered = Math.min(cp + ded + coin + rx, M);
       return { cp, ded, coin, rx, otc, t: covered + otc, plan: Math.max(0, visitAllowed + svc - Math.min(cp + ded + coin, M)), viaDed: cp === 0 };
@@ -134,6 +140,26 @@
   }
   const visitFee = (k) => { const t = total(null, k); return rng(t.cash[0], t.cash[1]); };
   $$('[data-fee]').forEach((el) => { el.textContent = visitFee(el.dataset.fee); });
+
+  /* ---------- warning banner, shown on every page while the signs apply ---------- */
+  const ICW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
+  function flagHTML(flags, compact) {
+    if (!flags.length) return '';
+    const lv = flags.some((f) => f.lv === 'call') ? 'call' : flags.some((f) => f.lv === 'er') ? 'er' : 'today';
+    const head = { call: 'Call 911 or go to the nearest ER now', er: 'Go to an emergency room today', today: 'Get medical care today' }[lv];
+    const ms = [...new Set(flags.map((f) => f.m))];
+    const tail = {
+      call: 'Don’t drive yourself. <a href="tel:911">Call 911</a>.' + (compact ? '' : ' The causes below are for context only.'),
+      er: 'If it gets worse quickly, <a href="tel:911">call 911</a>. ' + (page === 'care' ? '' : '<a href="care.html">Find an ER nearby</a>.'),
+      today: 'An urgent care or ER can see you without an appointment. ' + (page === 'care' ? '' : '<a href="care.html">Find one nearby</a>.'),
+    }[lv];
+    return `<div class="flag ${lv === 'today' ? 'today' : 'call'}${compact ? ' compact' : ''}" role="alert">${ICW}<h3>${head}</h3>
+      ${compact ? `<p>${esc(ms[0])}${ms.length > 1 ? ` (and ${ms.length - 1} more warning sign${ms.length > 2 ? 's' : ''})` : ''}</p>` : `<ul>${ms.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>`}
+      <p>${tail}</p></div>`;
+  }
+  if ((page === 'costs' || page === 'care') && F.some((f) => f.lv !== 'today')) {
+    $('#main').insertAdjacentHTML('afterbegin', `<section class="wrap flagw">${flagHTML(F, true)}</section>`);
+  }
 
   /* ---------- shared segmented controls ---------- */
   function seg(id, key, after) {
@@ -245,7 +271,7 @@
 
     renderSteps = () => {
       const s1 = !!st.region || st.sym.size > 0;
-      const s2 = st.sym.size > 0;
+      const s2 = st.sym.size > 0 || (st.pinned && !!st.sel);
       $$('#steps [data-s]').forEach((el) => {
         const n = +el.dataset.s;
         const done = (n === 1 && s1) || (n === 2 && s2);
@@ -254,12 +280,13 @@
         if (on) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
       });
       const n = st.sym.size;
+      const has = n > 0 || (st.pinned && !!st.sel);
       const btn = $('#seebtn');
-      btn.classList.toggle('dim', !n);
-      $('#acttxt').textContent = n ? `${n} symptom${n > 1 ? 's' : ''} added${R[0] ? ' · Top match: ' + R[0].c.n : ''}` : (st.region ? 'Add at least one symptom to see results.' : 'Choose an area or try an example to begin.');
+      btn.classList.toggle('dim', !has);
+      $('#acttxt').textContent = !n && has ? `Looking at ${CM[st.sel].n}` : n ? `${n} symptom${n > 1 ? 's' : ''} added${R[0] ? ' · Top match: ' + R[0].c.n : ''}` : (st.region ? 'Add at least one symptom to see results.' : 'Choose an area or try an example to begin.');
     };
     $('#seebtn').addEventListener('click', (e) => {
-      if (!st.sym.size) { e.preventDefault(); $('#acttxt').textContent = 'Add at least one symptom first: tap the body or search above.'; $('#q').focus(); }
+      if (!st.sym.size && !(st.pinned && st.sel)) { e.preventDefault(); $('#acttxt').textContent = 'Add at least one symptom first: tap the body or search above.'; $('#q').focus(); }
     });
 
     const EXS = [
@@ -278,7 +305,7 @@
       }
       const cs = CO.filter((c) => c.r.includes(r));
       const ss = SY.filter((s) => s.r.includes(r));
-      $('#reg').innerHTML = `<div class="rh"><h3>${esc(REG[r])}</h3><button type="button" class="lnk" data-pr="">Change area</button></div>
+      $('#reg').innerHTML = `<div class="rh"><h3 tabindex="-1">${esc(REG[r])}</h3><button type="button" class="lnk" data-pr="">Change area</button></div>
         <span class="lbl" style="margin-top:14px">Symptoms here <span style="font-weight:400">· a red dot marks a warning sign</span></span>
         <div class="chips">${ss.map((s) => `<button type="button" class="chip${s.lv ? ' rf' : ''}" data-s="${s.id}" aria-pressed="${st.sym.has(s.id)}">${esc(s.n)}${s.lv ? '<span class="vh"> (warning sign)</span>' : ''}</button>`).join('')}</div>
         <span class="lbl" style="margin-top:20px">Common issues here</span>
@@ -291,7 +318,7 @@
       const pr = e.target.closest('[data-pr]');
       if (pr) { pickRegion(pr.dataset.pr || null); return; }
       if (s) toggleSym(s.dataset.s);
-      if (c) { const cd = CM[c.dataset.c]; cd.s.slice(0, 2).forEach((x) => st.sym.add(x)); st.sel = cd.id; st.pinned = true; st.setTouched = false; update(); }
+      if (c) { st.sel = c.dataset.c; st.pinned = true; st.setTouched = false; update(); }
     });
     const renderMine = () => {
       const a = [...st.sym];
@@ -316,18 +343,24 @@
     let sugI = -1;
     let sugL = [];
     const norm = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+    const CRISIS = [
+      [/suicid|self ?harm|hurt myself|kill myself|end my life|want to die/, 'If you’re thinking about suicide or hurting yourself, you can talk to someone now: <a href="tel:988">call 988</a> or <a href="sms:988">text 988</a>, any time. If you’re in danger right now, <a href="tel:911">call 911</a>.'],
+      [/overdose|poison|swallowed|ingested/, '<a href="tel:18002221222">Call Poison Control at 1-800-222-1222</a>. If the person is hard to wake, having a seizure or struggling to breathe, <a href="tel:911">call 911</a>.'],
+      [/seizure|unconscious|passed out|not breathing|unresponsive|collapsed/, '<a href="tel:911">Call 911 now</a>. Stay with the person and follow the dispatcher’s instructions.'],
+    ];
     q.addEventListener('input', () => {
       const v = norm(q.value).trim();
       sugI = -1;
       if (!v) { closeSug(); return; }
       const words = v.split(/\s+/);
       const hit = (t) => words.every((w) => norm(t).split(/\s+/).some((x) => x.startsWith(w)));
+      const crisis = CRISIS.find(([re]) => re.test(v));
       sugL = [
         ...Object.entries(REG).filter(([k, n]) => hit(n + ' ' + k)).map(([k, n]) => ({ k: 'r', id: k, n, t: 'Body area' })),
-        ...SY.filter((s) => hit(s.n + ' ' + s.kw)).map((s) => ({ k: 's', id: s.id, n: s.n, t: st.sym.has(s.id) ? 'Added' : 'Symptom' })),
+        ...SY.filter((s) => hit(s.n + ' ' + s.kw + ' ' + s.r.map((r) => REG[r]).join(' '))).map((s) => ({ k: 's', id: s.id, n: s.n, t: st.sym.has(s.id) ? 'Added' : 'Symptom' })),
         ...CO.filter((c) => hit(c.n)).map((c) => ({ k: 'c', id: c.id, n: c.n, t: 'Condition' })),
       ].slice(0, 9);
-      sug.innerHTML = sugL.length ? sugL.map((x, i) => `<button type="button" role="option" id="opt${i}" aria-selected="false" tabindex="-1" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`;
+      sug.innerHTML = (crisis ? `<p class="crisis" role="alert">${crisis[1]}</p>` : '') + (sugL.length ? sugL.map((x, i) => `<button type="button" role="option" id="opt${i}" aria-selected="false" tabindex="-1" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`);
       sug.hidden = false;
       q.setAttribute('aria-expanded', 'true');
       q.removeAttribute('aria-activedescendant');
@@ -336,7 +369,7 @@
     const choose = (x) => {
       if (x.k === 'r') pickRegion(x.id);
       if (x.k === 's') { st.sym.add(x.id); st.pinned = false; st.setTouched = false; if (!SYM[x.id].r.includes(st.region)) pickRegion(SYM[x.id].r[0]); update(); }
-      if (x.k === 'c') { const cd = CM[x.id]; cd.s.slice(0, 2).forEach((s) => st.sym.add(s)); st.sel = cd.id; st.pinned = true; st.setTouched = false; pickRegion(cd.r[0]); update(); }
+      if (x.k === 'c') { const cd = CM[x.id]; st.sel = cd.id; st.pinned = true; st.setTouched = false; pickRegion(cd.r[0]); update(); }
       q.value = ''; closeSug();
     };
     sug.addEventListener('mousedown', (e) => e.preventDefault());
@@ -351,15 +384,7 @@
     document.addEventListener('click', (e) => { if (!e.target.closest('.field')) closeSug(); });
 
     /* results */
-    const ICW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
-    const renderFlags = () => {
-      if (!F.length) { $('#flags').innerHTML = ''; return; }
-      const call = F.some((f) => f.lv === 'call');
-      const ms = [...new Set(F.map((f) => f.m))];
-      $('#flags').innerHTML = `<div class="flag ${call ? 'call' : 'today'}" role="alert">${ICW}<h3>${call ? 'Call 911 or go to the nearest ER now' : 'Get medical care today'}</h3>
-        <ul>${ms.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-        <p>${call ? 'Don’t drive yourself. <a href="tel:911">Call 911</a>. The causes below are for context only.' : 'An urgent care or ER can see you without an appointment. <a href="care.html">Find one nearby</a>.'}</p></div>`;
-    };
+    const renderFlags = () => { $('#flags').innerHTML = flagHTML(F, false); };
     const lab = (x) => (x.picked ? ['You picked', 's'] : x.urg ? ['Fits a warning sign', 'e'] : x.sc >= 0.6 ? ['Strong match', 's'] : x.sc >= 0.38 ? ['Possible', ''] : ['Less likely', '']);
     const renderRank = () => {
       const n = st.sym.size;
@@ -405,13 +430,13 @@
       const box = a && a.closest && a.closest('#reg, #mine, #rank, #regs, #ex');
       fn();
       if (!key || !box) return;
-      const el = document.querySelector(`#${box.id} ${key}`) || (box.id === 'mine' ? $('#q') : null);
+      const el = document.querySelector(`#${box.id} ${key}`) || (box.id === 'mine' ? $('#q') : box.id === 'reg' ? $('#reg h3') || $('#reg [data-pr]') : null);
       if (el) el.focus();
     };
     function update() { keepFocus(updateNow); }
     keepFocusR = keepFocus;
     function updateNow() {
-      R = rankAll(); F = getFlags();
+      F = getFlags(); R = rankAll(F);
       if (!(st.pinned && st.sel)) st.sel = R[0] ? R[0].c.id : null;
       else if (!R.find((x) => x.c.id === st.sel)) { const c = CM[st.sel]; R.unshift({ c, sc: 0, hit: c.s.filter((s) => st.sym.has(s)), miss: c.s.filter((s) => !st.sym.has(s)), picked: 1 }); }
       if (!st.setTouched) st.set = careFor(st.sel && CM[st.sel], F);
@@ -435,7 +460,7 @@
       st.sel = issue.value || null; st.pinned = !!st.sel; st.setTouched = false;
       st.set = careFor(st.sel && CM[st.sel], F); paintSet(); save(); renderCost();
     });
-    const sref = (s) => (s ? s.split(',').map((k) => SK.indexOf(k) + 1).filter(Boolean) : []);
+    const sref = (s) => (s ? [...new Set(s.split(',').map((k) => SK.indexOf(k) + 1).filter(Boolean))] : []);
     renderCost = () => {
       const c = st.sel && CM[st.sel];
       const set = st.set;
@@ -450,9 +475,9 @@
         const pl = ins && (l.k === 's' || (l.k === 'v' && !cpOn));
         const lo = pl ? l.lo * PLAN : l.lo;
         const hi = pl ? l.hi * PLAN : l.hi;
-        const pr = l.k === 'na' ? '—' : l.k === 'inc' ? 'Included' : ins && l.k === 'v' && cpOn ? money(+st.ins['cp_' + set]) + ' copay' : ins && l.k === 'rx' ? (l.brand ? '$12 – $36 copay' : '$12 copay') : rng(lo, hi);
-        const sr = sref(l.s);
-        return `<div class="it ${l.k}"><div><div class="nm">${esc(l.n)}</div><div class="nt">${esc(l.d)}${pl ? ' · plan rate' : ''}${l.later ? ' · per session' : ''}${sr.length ? ` · <button type="button" class="sr" data-src="${sr[0]}">source ${sr.join(', ')}</button>` : ''}</div></div><div class="pr">${pr}</div>
+        const pr = l.k === 'na' ? '—' : l.k === 'inc' ? 'Included' : ins && l.k === 'v' && cpOn ? money(+st.ins['cp_' + set]) + ' copay' : ins && l.k === 'rx' ? rng(Math.min(RXG, l.lo), Math.min(l.brand ? RXB : RXG, l.hi)) + ' copay' : rng(lo, hi);
+        const sr = sref([l.s, ins && l.k === 'rx' ? 'kff-rx' : '', pl ? 'ha' : ''].filter(Boolean).join(','));
+        return `<div class="it ${l.k}"><div><div class="nm">${esc(l.n)}</div><div class="nt">${esc(l.d)}${pl ? ' · plan rate' : ''}${l.later ? ' · per session' : ''}${sr.length ? ` · source${sr.length > 1 ? 's' : ''} ${sr.map((n) => `<button type="button" class="sr" data-src="${n}" aria-label="Source ${n}">${n}</button>`).join(', ')}` : ''}</div></div><div class="pr">${pr}</div>
           ${l.k === 'na' || l.k === 'inc' ? '' : `<div class="rb"><i style="left:${(lo / mx) * 100}%;width:${Math.max(((hi - lo) / mx) * 100, 1)}%"></i></div>`}</div>`;
       }).join('');
       const k = c ? careFor(c, F) : 'pcp';

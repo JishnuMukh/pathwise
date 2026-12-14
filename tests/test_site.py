@@ -366,15 +366,101 @@ def test_hidden_elements_stay_hidden(make_page, path):
     assert shown == []
 
 
+def _add(pg, *terms):
+    for t in terms:
+        pg.fill("#q", t)
+        pg.keyboard.press("Enter")
+
+
 def test_same_day_sign_means_urgent_care_not_er(make_page):
     pg = make_page("check.html")
-    pg.fill("#q", "stiff neck")
-    pg.keyboard.press("Enter")
-    pg.fill("#q", "fever")
-    pg.keyboard.press("Enter")
+    _add(pg, "side pain", "fever")
     assert "Get medical care today" in pg.inner_text("#flags")
-    assert "Emergency room" in pg.inner_text("#det .goto")  # meningitis itself is an ER condition
-    pg.click("#rank button:has-text('Ear')") if pg.locator("#rank button:has-text('Ear')").count() else None
+    assert "Urgent care" in pg.inner_text("#det .goto")
+
+
+def test_fever_and_stiff_neck_go_to_the_er(make_page):
+    pg = make_page("check.html")
+    _add(pg, "stiff neck", "fever")
+    assert "Go to an emergency room" in pg.inner_text("#flags")
+    assert "Emergency room" in pg.inner_text("#det .goto")
+
+
+def test_picking_a_condition_does_not_add_symptoms(make_page):
+    pg = make_page("check.html")
+    pg.click("#ex [data-x='0']")
+    pg.click("#regs [data-r=head]")
+    pg.click("#reg [data-c=stroke]")
+    assert pg.locator("#mine .chip").count() == 3
+    assert pg.inner_text("#flags") == ""
+    assert "Stroke" in pg.inner_text("#det h3")
+
+
+def test_picking_a_condition_alone_shows_it(make_page):
+    pg = make_page("check.html")
+    pg.fill("#q", "migraine")
+    pg.click("#sug button:has(small:text-is('Condition'))")
+    assert pg.locator("#mine .chip").count() == 0
+    assert "Migraine" in pg.inner_text("#rank")
+    assert "dim" not in pg.locator("#seebtn").get_attribute("class")
+
+
+def test_severe_minor_issue_is_not_sent_to_the_er(make_page):
+    pg = make_page("check.html")
+    pg.click("#ex [data-x='0']")
+    pg.click("#sev [data-v=severe]")
+    assert "Emergency" not in pg.inner_text("#det .goto")
+
+
+def test_chest_pain_alone_goes_to_the_er(make_page):
+    pg = make_page("check.html")
+    _add(pg, "chest pain")
+    assert "Go to an emergency room" in pg.inner_text("#flags")
+    assert "Emergency room" in pg.inner_text("#det .goto")
+
+
+def test_chest_pain_and_breathlessness_rank_heart_attack_first(make_page):
+    pg = make_page("check.html")
+    _add(pg, "chest pain", "shortness")
+    assert "Call 911" in pg.inner_text("#flags")
+    assert "Heart attack" in pg.inner_text("#rank button >> nth=0")
+
+
+def test_one_common_symptom_does_not_suggest_an_emergency(make_page):
+    pg = make_page("check.html")
+    _add(pg, "fever")
+    assert "Meningitis" not in pg.inner_text("#rank")
+
+
+@pytest.mark.parametrize("term,expect", [("suicidal", "988"), ("overdose", "Poison Control"), ("seizure", "Call 911")])
+def test_crisis_searches_show_help(make_page, term, expect):
+    pg = make_page("check.html")
+    pg.fill("#q", term)
+    assert expect in pg.inner_text("#sug .crisis")
+
+
+@pytest.mark.parametrize("term,label", [("uti", "Burning when peeing"), ("cant breathe", "Struggling to breathe"), ("broken arm", "Limb looks bent")])
+def test_common_words_find_symptoms(make_page, term, label):
+    pg = make_page("check.html")
+    pg.fill("#q", term)
+    assert label in pg.inner_text("#sug")
+
+
+def test_warning_follows_to_costs_and_care(make_page, base_url):
+    pg = make_page("check.html")
+    _add(pg, "worst-ever")
+    for p in ("costs.html", "care.html"):
+        pg.goto(f"{base_url}/{p}")
+        assert "Call 911" in pg.inner_text(".flagw")
+
+
+def test_prescription_copay_never_above_cash_price(make_page):
+    pg = make_page("costs.html")
+    pg.select_option("#issue", "strep")
+    pg.click("#cov [data-v=ins]")
+    row = pg.locator(".it.rx").first.inner_text()
+    assert "$12" in row or "$9" in row
+    assert pg.locator(".it .sr").count() >= 2
 
 
 def test_911_sign_always_means_er(make_page, base_url):

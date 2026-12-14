@@ -1,5 +1,20 @@
 # Change log
 
+## 3.1.0 (2026-12-14)
+
+Changes from two independent reviews of the live site.
+
+- Safer routing: "call 911" and "go to the ER today" signs always lead to the ER; same-day signs lead to at least urgent care; "severe" no longer sends minor issues to the ER.
+- New or unexplained chest pain now says to go to an ER; with breathlessness, a racing heart, dizziness or nausea it says to call 911, and heart attack ranks first.
+- Combined warning signs move their matching causes to the top; one common symptom alone no longer suggests an emergency condition.
+- Picking a condition no longer adds its symptoms to your list.
+- Searching for suicide, overdose, poisoning or a seizure shows 988, Poison Control or 911 right away; words like "uti", "cant breathe" and "broken arm" now find the right symptom.
+- An active 911 or ER warning stays visible on the Costs and Find care pages.
+- Find care keeps your results when you leave and come back; hospitals without an ER are labeled and kept out of the ER best fit.
+- Search is announced as a list to screen readers; keyboard focus stays in place after each change.
+- Insurance: prescription copays never exceed the cash price; each source number opens its own source.
+- Layout: insurance fields hide for cash, totals show first on phones, toggles wrap cleanly, the home button fits on laptop screens.
+
 ## 3.0.0 (2026-12-13)
 
 - Split into four connected pages: Home, Symptom check, Costs and Find care, with one menu and footer.
