@@ -437,6 +437,7 @@ def test_crisis_searches_show_help(make_page, term, expect):
     pg = make_page("check.html")
     pg.fill("#q", term)
     assert expect in pg.inner_text("#sug .crisis")
+    assert pg.locator("#sug .nomatch").count() == 0
 
 
 @pytest.mark.parametrize("term,label", [("uti", "Burning when peeing"), ("cant breathe", "Struggling to breathe"), ("broken arm", "Limb looks bent")])

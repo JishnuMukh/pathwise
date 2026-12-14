@@ -360,7 +360,7 @@
         ...SY.filter((s) => hit(s.n + ' ' + s.kw + ' ' + s.r.map((r) => REG[r]).join(' '))).map((s) => ({ k: 's', id: s.id, n: s.n, t: st.sym.has(s.id) ? 'Added' : 'Symptom' })),
         ...CO.filter((c) => hit(c.n)).map((c) => ({ k: 'c', id: c.id, n: c.n, t: 'Condition' })),
       ].slice(0, 9);
-      sug.innerHTML = (crisis ? `<p class="crisis" role="alert">${crisis[1]}</p>` : '') + (sugL.length ? sugL.map((x, i) => `<button type="button" role="option" id="opt${i}" aria-selected="false" tabindex="-1" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`);
+      sug.innerHTML = (crisis ? `<p class="crisis" role="alert">${crisis[1]}</p>` : '') + (sugL.length ? sugL.map((x, i) => `<button type="button" role="option" id="opt${i}" aria-selected="false" tabindex="-1" data-i="${i}"><span>${esc(x.n)}</span><small>${x.t}</small></button>`).join('') : crisis ? '' : `<p class="mut nomatch" role="status">No match for “${esc(q.value)}”. Try a simpler word like “pain”, “rash” or “cough”, or tap the body.</p>`);
       sug.hidden = false;
       q.setAttribute('aria-expanded', 'true');
       q.removeAttribute('aria-activedescendant');
