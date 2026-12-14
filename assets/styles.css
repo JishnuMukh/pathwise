@@ -93,8 +93,7 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 
 /* home hero */
 .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 48px; align-items: center; padding-block: clamp(16px, 3vw, 40px) clamp(40px, 6vw, 80px); }
-.hero h1 { font-size: clamp(44px, min(5.6vw, 9.5vh), 88px); }
-.hero h1 { min-height: 2.94em; }
+.hero h1 { font-size: clamp(44px, min(5.6vw, 9.5vh), 88px); min-height: 2.94em; }
 .hero .lead { margin-top: 22px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .hero figure { margin: 0; }
@@ -318,7 +317,6 @@ h1 em, h2 em, h3 em { font: italic 400 1.04em/1 var(--serif); letter-spacing: -0
 .grp small { font: 400 15px var(--sans); color: var(--mut); margin-left: 8px; letter-spacing: 0; }
 .pl { padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; border-radius: 20px; cursor: pointer; }
 .pl.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
-.pl .nm { font-weight: 600; }
 .pl .ds { font: 600 22px/1 var(--sans); font-stretch: 75%; white-space: nowrap; }
 .pl .ty { grid-column: 1 / 3; }
 .pl address { grid-column: 1 / 3; font-style: normal; font-size: 15px; color: var(--mut); display: flex; flex-direction: column; gap: 2px; }
